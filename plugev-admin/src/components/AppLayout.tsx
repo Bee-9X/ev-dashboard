@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import logo from '../assets/logo-grey.png';
 import { useAuth } from '../auth/AuthProvider';
+import { LiveProvider, useLiveStatus } from '../live/LiveProvider';
 import { initials } from '../pages/format';
 import '../styles/layout.css';
 
@@ -123,6 +124,26 @@ function NavGroup({ entry, onNavigate }: { entry: NavEntry; onNavigate: () => vo
     );
 }
 
+/** Whether changes appear by themselves (live updates) or pages re-read on a timer for now. */
+function LiveIndicator() {
+    const { can } = useAuth();
+    const status = useLiveStatus();
+    if (!can('evse.read') && !can('session.read')) return null;
+    if (status === 'live') {
+        return (
+            <span className="live-indicator is-live" role="status" title="Changes to chargers and sessions appear as they happen">
+                Live
+            </span>
+        );
+    }
+    if (status === 'connecting') return null;
+    return (
+        <span className="live-indicator" role="status" title="Reconnecting to live updates. Meanwhile pages refresh every few seconds.">
+            Live updates paused
+        </span>
+    );
+}
+
 function UserMenu() {
     const { me, signOut } = useAuth();
     const [open, setOpen] = useState(false);
@@ -175,6 +196,7 @@ export function AppLayout() {
     useEffect(() => setNavOpen(false), [location.pathname]);
 
     return (
+        <LiveProvider>
         <div className={`shell${navOpen ? ' nav-open' : ''}`}>
             <nav className="sidebar" aria-label="Main">
                 <Link to="/" className="sidebar-logo" aria-label="PLUG EV home">
@@ -214,6 +236,7 @@ export function AppLayout() {
                         ))}
                     </div>
                     <div className="header-spacer" />
+                    <LiveIndicator />
                     <UserMenu />
                 </header>
                 <main className="content">
@@ -222,5 +245,6 @@ export function AppLayout() {
                 <footer className="footer">© {new Date().getFullYear()} PLUG EV · Plug “N” Drive</footer>
             </div>
         </div>
+        </LiveProvider>
     );
 }

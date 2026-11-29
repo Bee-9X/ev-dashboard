@@ -102,6 +102,13 @@
 }
 .header .burger { display: none; }
 .header-spacer { flex: 1; }
+.live-indicator {
+    display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; font-size: 0.8rem; white-space: nowrap;
+    color: var(--text-muted, #9aa3ad);
+}
+.live-indicator::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: 0.6; }
+.live-indicator.is-live { color: #9be08d; }
+.live-indicator.is-live::before { background: var(--success); opacity: 1; box-shadow: 0 0 0 3px rgba(71, 178, 54, 0.25); }
 
 .icon-btn {
     display: inline-flex;

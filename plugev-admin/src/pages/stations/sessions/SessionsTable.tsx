@@ -10,6 +10,7 @@ import {
     formatDuration, formatEnergy, formatPower, SESSION_STATUS_HELP, SESSION_STATUS_LABELS, sessionBadge, sessionCharger,
     sessionConnector, stopReasonLabel,
 } from './sessionFormat';
+import { useLiveRefresh } from '../../../live/LiveProvider';
 
 /** How often lists with a session in progress refresh themselves. */
 export const SESSIONS_REFRESH_MS = 15000;
@@ -137,15 +138,14 @@ export function SessionsSection({ filter, showCharger = true, showStation = fals
         if (refreshKey) void load(true);
     }, [refreshKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    // keep sessions in progress current while the page is open
+    // new sessions, readings and stops arrive as live updates; without them, re-read on a timer while one is charging
     const charging = data?.items.some((s) => s.status === 'active') ?? false;
-    useEffect(() => {
-        if (!charging) return;
-        const timer = setInterval(() => {
-            if (document.visibilityState === 'visible') void load(true);
-        }, SESSIONS_REFRESH_MS);
-        return () => clearInterval(timer);
-    }, [charging, load]);
+    useLiveRefresh(
+        (c) => c.kind === 'session' && (!evseId || c.evseId === evseId) && (!stationId || c.stationId === stationId)
+            && (!networkId || c.networkId === networkId),
+        () => void load(true),
+        { fallbackMs: charging ? SESSIONS_REFRESH_MS : null },
+    );
 
     return (
         <section className="widget" aria-labelledby="sessions-title">

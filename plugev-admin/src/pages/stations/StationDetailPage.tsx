@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { ArrowLeft, Cable, Eye, EyeOff, Info, MapPin, Pencil, Plus, Power, ShieldAlert } from 'lucide-react';
 import { api, ApiError, describeError } from '../../api/client';
+import { useLiveRefresh } from '../../live/LiveProvider';
 import type { Evse, Network, Station } from '../../api/types';
 import { useAuth } from '../../auth/AuthProvider';
 import { ConfirmDialog } from '../../components/dialogs';
@@ -55,6 +56,8 @@ export function StationDetailPage() {
         void load();
         void loadChargers();
     }, [load, loadChargers]);
+    // its chargers going online or offline
+    useLiveRefresh((c) => c.kind === 'charger' && c.stationId === stationId, () => void loadChargers(), { enabled: canChargers });
 
     if (notFound) {
         return (

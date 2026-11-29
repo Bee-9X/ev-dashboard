@@ -1,7 +1,8 @@
 import { vi } from 'vitest';
 import type { Me } from '../api/types';
 
-export type Handler = (body: any, init: RequestInit, url: URL) => { status?: number; body?: unknown } | Promise<{ status?: number; body?: unknown }>;
+type Reply = { status?: number; body?: unknown; stream?: ReadableStream<Uint8Array> };
+export type Handler = (body: any, init: RequestInit, url: URL) => Reply | Promise<Reply>;
 
 /**
  * Replaces fetch with a tiny fake of plugev-api. Routes are "METHOD /path" (path after /api/v1).
@@ -13,10 +14,13 @@ export function fakeApi(routes: Record<string, Handler>) {
         const path = url.pathname.replace(/^\/api\/v1/, '');
         const key = `${init.method ?? 'GET'} ${path}`;
         const handler = routes[key];
+        // pages work without live updates (they re-read on a timer): tests that want them pass liveStream().handler
+        if (!handler && key === 'GET /live') return new Response(null, { status: 503 });
         if (!handler) throw new Error(`fakeApi: no route for ${key}`);
         const body = typeof init.body === 'string' ? JSON.parse(init.body) : undefined;
         const res = await handler(body, init, url);
         const status = res.status ?? 200;
+        if (res.stream) return new Response(res.stream, { status, headers: { 'Content-Type': 'text/event-stream' } });
         return new Response(res.body === undefined ? null : JSON.stringify(res.body), {
             status,
             headers: { 'Content-Type': 'application/json' },
@@ -55,4 +59,50 @@ export const ME: Me = {
 
 export function authHeader(init: RequestInit): string | undefined {
     return (init.headers as Record<string, string> | undefined)?.Authorization;
+}
+
+/** A fake GET /live: an event stream that stays open; `send` pushes an event to every open one. */
+export function liveStream() {
+    const open = new Set<ReadableStreamDefaultController<Uint8Array>>();
+    const encoder = new TextEncoder();
+    const frame = (event: string, data: unknown) => encoder.encode(`event: ${event}
+data: ${JSON.stringify(data)}
+
+`);
+    const handler: Handler = (_body, init) => {
+        let controller!: ReadableStreamDefaultController<Uint8Array>;
+        const stream = new ReadableStream<Uint8Array>({
+            start(c) {
+                controller = c;
+                open.add(c);
+                c.enqueue(frame('ready', { listening: true }));
+            },
+            cancel() {
+                open.delete(controller);
+            },
+        });
+        init.signal?.addEventListener('abort', () => {
+            open.delete(controller);
+            try {
+                controller.error(new DOMException('Aborted', 'AbortError'));
+            } catch {
+                // already closed
+            }
+        });
+        return { stream };
+    };
+    return {
+        handler,
+        send(event: string, data: unknown) {
+            for (const c of open) c.enqueue(frame(event, data));
+        },
+        /** Ends every open stream, as when the server goes away. */
+        end() {
+            for (const c of open) c.close();
+            open.clear();
+        },
+        get openCount() {
+            return open.size;
+        },
+    };
 }

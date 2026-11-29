@@ -41,6 +41,11 @@ charger's answer, and the confirmation from its later messages, follow in `GET /
 command is checked against its permission and the charger's state, and audited. Details:
 [../docs/phase-3/README.md](../docs/phase-3/README.md).
 
+Live updates (FR MON 005): `GET /live`, a Server-Sent Events stream of what changed (`change` events with kind
+`charger`, `session` or `command` and ids, only for what the user may see; `resync` when changes may have been missed;
+`expired` when the access token runs out). Changes are announced by the database (`LISTEN`/`NOTIFY` on `plugev_live`,
+see `src/database/migrations/1764400000000-LiveNotifications.ts`); the portal re-reads them through the normal endpoints.
+
 Charger security (spec 7.5, 11.4): `GET /evses/:id/security`, `POST`/`DELETE /evses/:id/security/password` and
 `PUT /evses/:id/security/allowed-addresses`. OCPP-J chargers with a password send it with HTTP Basic authentication
 (user name = Charger ID); SOAP chargers are limited to their allowed addresses. Each connection is checked before any

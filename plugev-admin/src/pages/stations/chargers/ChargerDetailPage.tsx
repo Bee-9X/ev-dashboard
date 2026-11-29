@@ -14,8 +14,11 @@ import { SessionsSection } from '../sessions/SessionsTable';
 import { ChargerDialog, ConnectorDialog } from './ChargerDialogs';
 import { ChargerSecuritySection } from './ChargerSecurity';
 import { ConfigurationSection, ConnectorCommands, RemoteControlSection, useCommands } from './RemoteControl';
+import { useLiveRefresh } from '../../../live/LiveProvider';
 
+// without live updates the page re-reads the charger this often; with them, now and then for "last message … ago"
 const LIVE_REFRESH_MS = 15000;
+const LIVE_IDLE_REFRESH_MS = 60000;
 
 type DialogState =
     | { kind: 'edit' }
@@ -65,13 +68,12 @@ export function ChargerDetailPage() {
         void load();
     }, [load]);
 
-    // live status: refresh quietly while the page is open
-    useEffect(() => {
-        const timer = setInterval(() => {
-            if (document.visibilityState === 'visible') api.getEvse(evseId).then(setEvse, () => undefined);
-        }, LIVE_REFRESH_MS);
-        return () => clearInterval(timer);
-    }, [evseId]);
+    // live status: re-read the charger when it changes (or on a timer, without live updates)
+    useLiveRefresh(
+        (c) => c.kind === 'charger' && c.evseId === evseId,
+        () => void api.getEvse(evseId).then(setEvse, () => undefined),
+        { fallbackMs: LIVE_REFRESH_MS, liveMs: LIVE_IDLE_REFRESH_MS },
+    );
 
     // other stations of the network, so the charger can be moved
     useEffect(() => {
