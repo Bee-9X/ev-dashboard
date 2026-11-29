@@ -13,11 +13,12 @@ import { session } from './session';
 export type LiveStatus = 'connecting' | 'live' | 'offline';
 
 export interface LiveChange {
-    kind: 'charger' | 'session' | 'command';
+    /** notification: one of my own notifications (the server sends those only to their user). */
+    kind: 'charger' | 'session' | 'command' | 'notification';
     evseId: string | null;
     stationId: string;
     networkId: string;
-    /** The session or command, for those kinds. */
+    /** The session, command or notification, for those kinds. */
     id: string | null;
 }
 

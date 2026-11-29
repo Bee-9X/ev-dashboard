@@ -16,6 +16,11 @@ export function fakeApi(routes: Record<string, Handler>) {
         const handler = routes[key];
         // pages work without live updates (they re-read on a timer): tests that want them pass liveStream().handler
         if (!handler && key === 'GET /live') return new Response(null, { status: 503 });
+        // the alert bell and a charger's outages, for tests about something else: nothing to show
+        if (!handler && (key === 'GET /notifications' || /^GET \/evses\/[^/]+\/outages$/.test(key))) {
+            const empty = { items: [], page: 1, pageSize: 10, total: 0, unread: 0 };
+            return new Response(JSON.stringify(empty), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
         if (!handler) throw new Error(`fakeApi: no route for ${key}`);
         const body = typeof init.body === 'string' ? JSON.parse(init.body) : undefined;
         const res = await handler(body, init, url);

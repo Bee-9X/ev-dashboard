@@ -27,6 +27,8 @@ const schema = z.object({
     QR_LINK_BASE: z.url().optional(),
     // A charger counts as offline when nothing was heard from it for this long.
     CHARGER_OFFLINE_AFTER_SEC: int.min(30).max(86400).default(120),
+    // Admins are alerted once a charger has been offline this long (shorter drop-outs are recorded, not announced).
+    ALERT_OFFLINE_AFTER_SEC: int.min(0).max(86400).default(300),
     // Charging module: OCPP 1.5/1.6 SOAP and OCPP 1.6J for chargers, on its own port (the one ngrok exposes).
     OCPP_ENABLED: bool.default(true),
     // 0 = any free port (tests)
@@ -80,6 +82,7 @@ export interface AppConfig {
     /** QR links are `${qrLinkBase}/<code>`; defaults to PORTAL_URL + /c. */
     qrLinkBase: string;
     chargerOfflineAfterSec: number;
+    alertOfflineAfterSec: number;
     ocpp: {
         enabled: boolean;
         port: number;
@@ -134,6 +137,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
         corsOrigins: e.CORS_ORIGINS.split(',').map(s => s.trim()).filter(Boolean),
         portalUrl: e.PORTAL_URL.replace(/\/+$/, ''),
         chargerOfflineAfterSec: e.CHARGER_OFFLINE_AFTER_SEC,
+        alertOfflineAfterSec: e.ALERT_OFFLINE_AFTER_SEC,
         ocpp: {
             enabled: e.OCPP_ENABLED,
             port: e.OCPP_PORT,

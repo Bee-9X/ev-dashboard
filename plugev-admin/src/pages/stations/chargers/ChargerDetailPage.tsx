@@ -13,6 +13,7 @@ import { formatDuration, formatEnergy, formatPower } from '../sessions/sessionFo
 import { SessionsSection } from '../sessions/SessionsTable';
 import { ChargerDialog, ConnectorDialog } from './ChargerDialogs';
 import { ChargerSecuritySection } from './ChargerSecurity';
+import { OutagesSection } from './Outages';
 import { ConfigurationSection, ConnectorCommands, RemoteControlSection, useCommands } from './RemoteControl';
 import { useLiveRefresh } from '../../../live/LiveProvider';
 
@@ -244,6 +245,8 @@ export function ChargerDetailPage() {
                             refreshKey={refreshKey}
                         />
                     )}
+
+                    <OutagesSection evseId={evse.id} />
 
                     {canEdit && <ConfigurationSection evse={evse} commands={commands.commands} issue={commands.issue} />}
 

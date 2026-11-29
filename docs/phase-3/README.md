@@ -28,8 +28,8 @@ admin portal :3000 ─────────────▶ API :4000 ──�
 | 3 | **Remote commands from the portal** (E3.6): start, stop, reset, unlock, availability, configuration; permission checks and audit; the charger's actual answer | ✅ (PR #9) |
 | 4 | **Retire the Phase 0 stack**: `plugev-server`, the old portal with its charger console, and MongoDB (and the Atlas account) | ✅ (PR #10); closing the Atlas account is the product owner's step |
 | 5 | **Charger security** (E3.2): a password per charger (OCPP-J, HTTP Basic), allowed addresses (SOAP), refusals shown in the portal | ✅ (PR #11) |
-| 6 | **Live updates** (E3.7): changes pushed to the portal instead of re-reading | ✅ (branch `phase-3-live-updates`) |
-| 7 | **Alerts and outages** (E3.4): admins told when a charger goes offline or reports a fault; outages recorded | Next |
+| 6 | **Live updates** (E3.7): changes pushed to the portal instead of re-reading | ✅ (PR #12) |
+| 7 | **Alerts and outages** (E3.4): admins told when a charger goes offline or reports a fault; outages recorded | ✅ (branch `phase-3-alerts-outages`) |
 
 ## Step 3 in detail: remote commands
 
@@ -149,6 +149,41 @@ OCPP-J subprotocol, one connection per charger, dead connection detection.
 | `OCPP_REMOTE_ID_TAG` | `PLUGEV-ADMIN` | The card (idTag) a remote start from the portal uses unless another is typed in; always accepted |
 | `OCPP_COMMAND_TIMEOUT_MS` | `30000` | How long to wait for an OCPP 1.6 (JSON) charger to answer a command |
 | `OCPP_SOAP_COMMAND_TIMEOUT_MS` | `15000` | The same for SOAP chargers |
+
+## Step 7 in detail: alerts and outages
+
+Spec 5.4 (*charger offline workflow*, steps 23–28), FR NOT 001 (in-app notifications, optional email), FR NOT 003
+(preferences), and `GET /notifications`, `PATCH /notifications/{id}/read` from spec 9.2.
+
+**Outages.** The outage monitor in the API checks every 15 s and records an outage when:
+
+- **a charger is offline**, from when it went offline until it is back;
+- **a connector reports *Faulted*** (connector 0 = the charger as a whole), until it reports another status. The
+  outage keeps the error code and text the charger sent.
+
+It compares the live state rather than reacting to single messages, so it catches up after a restart and never counts
+anything twice. Restarting the API marks every charger offline. That is not an outage unless the charger is still
+away after `CHARGER_OFFLINE_AFTER_SEC`. Disabled chargers and connectors are not watched: their open outages end as
+*no longer watched*. Outages are kept for reporting. Each charger page lists them, ongoing ones first.
+
+**Alerts.** The charger's **Network Admins and Station Admins** are told:
+
+| Event | When |
+|---|---|
+| Charger offline | once it has been offline for `ALERT_OFFLINE_AFTER_SEC` (default 5 min) |
+| Fault | at once |
+| Back online, fault cleared | when it recovers, with how long it lasted (only for outages that were alerted) |
+
+Each alert appears under the **bell** in the portal header, live. It is also **emailed**: alerts raised in the same
+check come as one email, and times are in the station's time zone. A user can turn the emails off in *My Profile →
+Charger alerts*; portal alerts stay on. Super Admins are not alerted, since they oversee every network. Alerts follow
+access: after a role is removed, its alerts disappear from the bell. They are kept for 180 days.
+
+Only one API instance runs a check at a time (a PostgreSQL advisory lock), and every alert is claimed in the same
+transaction that records it, so none is sent twice.
+
+**Not covered yet:** SMS and push (Phase 4, with the customer app); alert templates editable per language (FR NOT 002);
+outage reports with date filters and export (E5.4).
 
 ## Step 6 in detail: live updates
 

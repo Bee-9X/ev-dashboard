@@ -1,6 +1,6 @@
 import { session } from './session';
 import type {
-    ApiErrorBody, ChargerCommand, ChargerConfiguration, ChargerSecurity, ChargingSession, ChargingSessionDetail, ConnectorInput, EnrolledSignIn, EquipmentStatus, Evse, EvseInput, LoginResult, Me, MfaSetup, MfaStatus, Network,
+    ApiErrorBody, ChargerCommand, ChargerConfiguration, ChargerSecurity, ChargingSession, ChargingSessionDetail, ConnectorInput, EnrolledSignIn, EquipmentStatus, Evse, EvseInput, LoginResult, NotificationPage, Outage, Me, MfaSetup, MfaStatus, Network,
     NetworkStatus, Page, RoleTarget, SessionQuery, SignedIn, Station, StationDetails, StationStatus, TokenResponse, UserStatus, UserSummary,
 } from './types';
 
@@ -215,6 +215,18 @@ export const api = {
     commandsPage: (evseId: string, q: { page?: number; pageSize?: number }) =>
         request<Page<ChargerCommand>>(`/evses/${encodeURIComponent(evseId)}/commands${query(q)}`),
     configuration: (evseId: string) => request<ChargerConfiguration>(`/evses/${encodeURIComponent(evseId)}/configuration`),
+
+    outagesPage: (evseId: string, q: { page?: number; pageSize?: number }) =>
+        request<Page<Outage>>(`/evses/${encodeURIComponent(evseId)}/outages${query(q)}`),
+
+    /** My alerts about the chargers I manage, newest first, with the number unread. */
+    notifications: (q: { page?: number; pageSize?: number; unread?: boolean } = {}) =>
+        request<NotificationPage>(`/notifications${query({ ...q, unread: q.unread ? 'true' : undefined })}`),
+    markNotificationRead: (id: string) => request<void>(`/notifications/${encodeURIComponent(id)}/read`, { method: 'PATCH' }),
+    markAllNotificationsRead: () => request<void>('/notifications/read-all', { method: 'POST' }),
+    notificationPreferences: () => request<{ email: boolean }>('/notifications/preferences'),
+    setNotificationPreferences: (prefs: { email: boolean }) =>
+        request<{ email: boolean }>('/notifications/preferences', { method: 'PUT', body: prefs }),
 };
 
 function command(evseId: string, name: string, body: object): Promise<ChargerCommand> {

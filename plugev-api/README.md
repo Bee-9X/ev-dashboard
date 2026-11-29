@@ -45,6 +45,13 @@ Live updates (FR MON 005): `GET /live`, a Server-Sent Events stream of what chan
 `charger`, `session` or `command` and ids, only for what the user may see; `resync` when changes may have been missed;
 `expired` when the access token runs out). Changes are announced by the database (`LISTEN`/`NOTIFY` on `plugev_live`,
 see `src/database/migrations/1764400000000-LiveNotifications.ts`); the portal re-reads them through the normal endpoints.
+A `notification` change goes only to its own user.
+
+Outages and alerts (spec 5.4): `GET /evses/:id/outages` lists the times a charger was offline or a connector reported a
+fault. `OutageMonitor` records them, and alerts the charger's Network Admins and Station Admins: when a charger has been
+offline for `ALERT_OFFLINE_AFTER_SEC`, at once for a fault, and on recovery. Alerts go to the portal and by email.
+Portal: `GET /notifications` (with the `unread` count), `PATCH /notifications/:id/read`, `POST /notifications/read-all`,
+and `GET`/`PUT /notifications/preferences` (`{email}`).
 
 Charger security (spec 7.5, 11.4): `GET /evses/:id/security`, `POST`/`DELETE /evses/:id/security/password` and
 `PUT /evses/:id/security/allowed-addresses`. OCPP-J chargers with a password send it with HTTP Basic authentication

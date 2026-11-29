@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentType } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import {
     Activity, ChevronRight, CircleDollarSign, EvCharger, House, Landmark, LogOut, Menu, PlugZap, UserRound,
@@ -7,6 +7,7 @@ import {
 import logo from '../assets/logo-grey.png';
 import { useAuth } from '../auth/AuthProvider';
 import { LiveProvider, useLiveStatus } from '../live/LiveProvider';
+import { NotificationBell, useDismiss } from './NotificationBell';
 import { initials } from '../pages/format';
 import '../styles/layout.css';
 
@@ -148,19 +149,7 @@ function UserMenu() {
     const { me, signOut } = useAuth();
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        if (!open) return;
-        const close = (e: MouseEvent | KeyboardEvent) => {
-            if (e instanceof KeyboardEvent ? e.key === 'Escape' : !ref.current?.contains(e.target as Node)) setOpen(false);
-        };
-        document.addEventListener('mousedown', close);
-        document.addEventListener('keydown', close);
-        return () => {
-            document.removeEventListener('mousedown', close);
-            document.removeEventListener('keydown', close);
-        };
-    }, [open]);
+    useDismiss(open, ref, useCallback(() => setOpen(false), []));
 
     if (!me) return null;
     return (
@@ -237,6 +226,7 @@ export function AppLayout() {
                     </div>
                     <div className="header-spacer" />
                     <LiveIndicator />
+                    <NotificationBell />
                     <UserMenu />
                 </header>
                 <main className="content">

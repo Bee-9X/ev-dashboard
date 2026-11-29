@@ -313,6 +313,8 @@ What to check:
 | 8 | c1 → *Edit allowed addresses* → *Add … (where it last connected from)* → Save | c1 stays online. Change the address to `192.0.2.1`: c1 is refused, *Last refused … not allowed* |
 | 9 | Open `SIM-001`'s page (the header says **Live**), then stop and start the simulator, or start charging from another tab | the page changes within a second or two, without reloading |
 | 10 | Stop the API while a page is open, then start it again | header: *Live updates paused*, then **Live** again by itself; the page catches up |
+| 11 | Sign in as a Network or Station Admin of `SIM-001`'s station. Stop the simulator for more than 5 minutes, then start it | the charger page lists an *Offline* outage. The bell shows *Charger offline* after 5 minutes, then *Charger back online*. The API terminal shows the email (`MAIL_TRANSPORT=log`) |
+| 12 | *My Profile → Charger alerts*: untick *Also email them* | alerts still appear under the bell, but no more emails |
 
 **Charging sessions** show under *Stations → Charging Sessions*, on each charger, station and network page, and on a
 connector while it charges (*Charging now*). The tablet can't simulate charging, so make one with the simulator: its
@@ -390,6 +392,7 @@ Docker and the local setup both use ports 4000 and 3003, so run one or the other
 | Portal says *Cannot reach the PLUG EV server* | API not running, or `VITE_API_URL` wrong | Start the API; check `plugev-admin\.env` |
 | `EADDRINUSE` / port already in use, or `start-dev` says a port is in use | That app already runs in another window (or in Docker) | `stop-dev.cmd`, or close that window |
 | Header says *Live updates paused* | The portal can't keep its live stream to the API open (API restarting, network) | It reconnects by itself, and pages refresh every few seconds meanwhile. If it stays paused, check the API is running |
+| No alerts under the bell | Super Admins don't get alerts; offline alerts wait `ALERT_OFFLINE_AFTER_SEC` (5 min) | Sign in as the station's Network or Station Admin. To test faster, set `ALERT_OFFLINE_AFTER_SEC=30` in `plugev-api\.env` and restart the API |
 | Invitation or reset email never arrives | Emails are only logged (`MAIL_TRANSPORT=log`) | Copy the link from the API terminal |
 
 ### Forgot the PostgreSQL password

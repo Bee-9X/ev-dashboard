@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { createTransport, Transporter } from 'nodemailer';
 import { currentRequest } from '../common/request-context';
 import { APP_CONFIG, AppConfig } from '../config/config';
-import { inviteMail, MailMessage, passwordResetMail } from './templates';
+import { AlertMailItem, chargerAlertsMail, inviteMail, MailMessage, passwordResetMail } from './templates';
 
 /**
  * Outgoing email.
@@ -54,6 +54,10 @@ export class MailService implements OnModuleInit {
 
     async sendPasswordReset(to: string, link: string): Promise<void> {
         await this.send(passwordResetMail(to, link, this.config.passwordResetTtlMin));
+    }
+
+    async sendChargerAlerts(to: string, fullName: string, items: AlertMailItem[]): Promise<void> {
+        if (items.length) await this.send(chargerAlertsMail(to, fullName, items, this.config.portalUrl));
     }
 
     private async send(mail: MailMessage): Promise<void> {

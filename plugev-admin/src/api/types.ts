@@ -390,3 +390,35 @@ export interface ChargerConfiguration {
     keys: { key: string; value: string | null; readonly: boolean }[];
     unknownKeys: string[];
 }
+
+/** One time a charger was offline, or one of its connectors reported a fault. */
+export interface Outage {
+    id: string;
+    kind: 'offline' | 'fault';
+    /** Faults: the connector that reported it (0 = the charger as a whole). */
+    connectorNumber: number | null;
+    startedAt: string;
+    /** Null while it lasts. */
+    endedAt: string | null;
+    /** How long it lasted, or has lasted so far. */
+    durationSec: number;
+    /** stopped: no longer watched, because the charger or connector was disabled. */
+    resolution: 'recovered' | 'stopped' | null;
+    reason: string | null;
+    /** When the admins were told; null if it ended before an alert was due. */
+    alertedAt: string | null;
+}
+
+export type NotificationKind = 'charger_offline' | 'charger_online' | 'charger_fault' | 'fault_cleared';
+
+export interface AppNotification {
+    id: string;
+    kind: NotificationKind;
+    title: string;
+    body: string;
+    evseId: string;
+    createdAt: string;
+    readAt: string | null;
+}
+
+export type NotificationPage = Page<AppNotification> & { unread: number };
