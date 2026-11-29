@@ -9,6 +9,7 @@ import { ChargingCore1764100000000 } from './migrations/1764100000000-ChargingCo
 import { ChargerCommands1764200000000 } from './migrations/1764200000000-ChargerCommands';
 import { ChargerSecurity1764300000000 } from './migrations/1764300000000-ChargerSecurity';
 import { LiveNotifications1764400000000 } from './migrations/1764400000000-LiveNotifications';
+import { OutagesAndAlerts1764500000000 } from './migrations/1764500000000-OutagesAndAlerts';
 
 /** Migrations are listed explicitly so the same set runs from ts-node, Jest and the compiled build. */
 export const MIGRATIONS = [InitialSchema1763740800000, Mfa1763827200000, ChargersAndStationDetails1763913600000,
@@ -17,6 +18,7 @@ export const MIGRATIONS = [InitialSchema1763740800000, Mfa1763827200000, Charger
     ChargerCommands1764200000000,
     ChargerSecurity1764300000000,
     LiveNotifications1764400000000,
+    OutagesAndAlerts1764500000000,
 ];
 
 export function buildDataSourceOptions(config: Pick<AppConfig, 'databaseUrl' | 'dbSsl' | 'dbRunMigrations'> & { nodeEnv?: string }): DataSourceOptions {

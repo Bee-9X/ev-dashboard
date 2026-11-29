@@ -10,6 +10,8 @@ import { SoapAdapter } from './soap.adapter';
 
 const SWEEP_MS = 15000;
 const PURGE_MS = 6 * 3600 * 1000;
+/** Why every charger is marked offline when the API starts (the outage monitor treats it as a pause, not an outage). */
+export const SERVER_RESTART_REASON = 'server restart';
 
 /**
  * The charging module's own listener: chargers connect here (OCPP SOAP and OCPP-J on one port, the one ngrok
@@ -43,7 +45,7 @@ export class ChargingServer implements OnApplicationBootstrap, OnApplicationShut
             return;
         }
         // nothing is connected yet; online states from before the restart cannot be trusted
-        await this.markAllOffline('server restart');
+        await this.markAllOffline(SERVER_RESTART_REASON);
 
         const app = express();
         app.disable('x-powered-by');

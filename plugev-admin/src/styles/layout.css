@@ -217,3 +217,34 @@
     .content { padding: 8px 16px 32px; }
     .footer { padding: 0 16px 16px; }
 }
+
+/* Alerts (notification bell) */
+.bell { position: relative; }
+.bell-count {
+    position: absolute; top: 3px; right: 1px; min-width: 18px; height: 18px; padding: 0 5px;
+    font-size: 0.7rem; font-weight: 700; line-height: 18px; text-align: center;
+    color: #fff; background: var(--danger); border-radius: 999px; box-shadow: 0 0 0 2px var(--navy, #17193b);
+}
+.notification-menu { width: min(380px, calc(100vw - 32px)); padding: 6px 0; }
+.notification-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 6px 4px; }
+.notification-head strong { display: inline; }
+.notification-list { list-style: none; margin: 0; padding: 0 6px; max-height: min(420px, 60vh); overflow-y: auto; }
+.notification-item {
+    display: flex; gap: 10px; width: 100%; padding: 10px; font: inherit; text-align: left;
+    color: var(--text-muted); background: none; border: 0; border-radius: var(--radius-sm); cursor: pointer;
+}
+.notification-item:hover { background: var(--hover); }
+.notification-item > svg { flex: none; margin-top: 2px; }
+.notification-item strong { display: block; font-weight: 500; color: var(--text); }
+.notification-item.unread strong { font-weight: 700; color: #fff; }
+.notification-item.kind-charger_offline > svg, .notification-item.kind-charger_fault > svg { color: var(--danger); }
+.notification-item.kind-charger_online > svg, .notification-item.kind-fault_cleared > svg { color: var(--success); }
+.notification-body { display: block; font-size: 0.85rem; line-height: 1.4; margin-top: 2px; }
+.notification-time { display: block; font-size: 0.78rem; margin-top: 4px; opacity: 0.8; }
+.notification-empty { margin: 4px 16px 10px; font-size: 0.9rem; color: var(--text-muted); }
+.notification-foot {
+    display: flex; justify-content: space-between; gap: 12px; padding: 8px 16px 4px; margin-top: 4px;
+    border-top: 1px solid var(--panel-border);
+}
+.notification-foot a { margin-left: auto; }
+@media (max-width: 640px) { .notification-menu { position: fixed; left: 16px; right: 16px; top: 64px; width: auto; } }

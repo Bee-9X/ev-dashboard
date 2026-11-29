@@ -2,7 +2,7 @@ import { Logger } from '@nestjs/common';
 import { AddressInfo, createServer, Server } from 'node:net';
 import { loadConfig } from '../config/config';
 import { MailService } from './mail.service';
-import { inviteMail, passwordResetMail } from './templates';
+import { chargerAlertsMail, inviteMail, passwordResetMail } from './templates';
 
 const base = {
     DATABASE_URL: 'postgres://u:p@localhost/db',
@@ -68,6 +68,25 @@ describe('mail templates', () => {
         expect(m.html).not.toContain('<script>');
         expect(m.html).toContain(LINK);
         expect(passwordResetMail('a@b.lk', LINK, 30).text).toContain('30 minutes');
+    });
+});
+
+describe('charger alert mail', () => {
+    const item = (n: number) => ({ title: `Charger offline: <b>Bay ${n}</b>`, body: `Bay ${n} at Kottawa has been offline.`, link: `http://portal.test/stations/chargers/${n}` });
+
+    it('one alert: its title is the subject and the button opens the charger', () => {
+        const m = chargerAlertsMail('a@b.lk', 'Ada', [item(1)], 'http://portal.test');
+        expect(m.subject).toBe('PLUG EV: Charger offline: <b>Bay 1</b>');
+        expect(m.text).toContain('http://portal.test/stations/chargers/1');
+        expect(m.html).toContain('href="http://portal.test/stations/chargers/1"');
+        expect(m.html).not.toContain('<b>'); // charger names are escaped
+    });
+
+    it('several alerts at once come as one email', () => {
+        const m = chargerAlertsMail('a@b.lk', 'Ada', [item(1), item(2), item(3)], 'http://portal.test');
+        expect(m.subject).toBe('PLUG EV: 3 charger alerts');
+        expect(m.text).toContain('Bay 3 at Kottawa has been offline.');
+        expect(m.html).toContain('href="http://portal.test"');
     });
 });
 

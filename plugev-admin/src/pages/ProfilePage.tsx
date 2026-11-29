@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { KeyRound, ShieldCheck, UserRound } from 'lucide-react';
+import { Bell, KeyRound, ShieldCheck, UserRound } from 'lucide-react';
 import { api, describeError } from '../api/client';
 import type { MfaSetup, MfaStatus } from '../api/types';
 import { useAuth } from '../auth/AuthProvider';
@@ -14,7 +14,7 @@ type MfaAction =
     | { kind: 'codes'; codes: string[]; message: string };
 
 export function ProfilePage() {
-    const { me, reloadMe } = useAuth();
+    const { me, reloadMe, can } = useAuth();
     if (!me) return null;
 
     return (
@@ -60,6 +60,7 @@ export function ProfilePage() {
                 <div className="stack">
                     <MfaWidget onChanged={reloadMe} />
                     <PasswordWidget email={me.email} />
+                    {can('evse.read') && <AlertsWidget email={me.email} />}
                 </div>
             </div>
         </>
@@ -260,6 +261,52 @@ function PasswordWidget({ email }: { email: string }) {
                     </Button>
                 </>
             )}
+        </section>
+    );
+}
+
+/** Charger alerts always appear under the bell; emailing them can be turned off (FR NOT 003). */
+function AlertsWidget({ email }: { email: string }) {
+    const [enabled, setEnabled] = useState<boolean | null>(null);
+    const [error, setError] = useState<string | null>(null);
+    const [saved, setSaved] = useState(false);
+    const [busy, setBusy] = useState(false);
+
+    useEffect(() => {
+        api.notificationPreferences().then((p) => setEnabled(p.email), (err) => setError(describeError(err)));
+    }, []);
+
+    const change = async (next: boolean) => {
+        setBusy(true);
+        setError(null);
+        setSaved(false);
+        try {
+            setEnabled((await api.setNotificationPreferences({ email: next })).email);
+            setSaved(true);
+        } catch (err) {
+            setError(describeError(err));
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    return (
+        <section className="widget" aria-labelledby="alerts-title">
+            <h2 className="widget-title" id="alerts-title">
+                <Bell size={20} aria-hidden /> Charger alerts
+            </h2>
+            <p className="muted">
+                As an administrator of chargers, you are alerted when one goes offline or reports a fault, and when it recovers.
+                Alerts appear under the bell at the top of the page.
+            </p>
+            {error && <Alert kind="error">{error}</Alert>}
+            {enabled !== null && (
+                <label className="checkbox">
+                    <input type="checkbox" checked={enabled} disabled={busy} onChange={(e) => void change(e.target.checked)} />
+                    Also email them to {email}
+                </label>
+            )}
+            {saved && <p className="muted small" role="status">{enabled ? 'Alerts will also be emailed to you.' : 'Alerts will no longer be emailed. They still appear under the bell.'}</p>}
         </section>
     );
 }

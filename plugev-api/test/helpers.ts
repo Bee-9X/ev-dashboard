@@ -18,6 +18,10 @@ export class CapturedMail {
     async sendInvite(to: string, _name: string, link: string) { this.sent.push({ kind: 'invite', to, link }); }
     async sendPasswordReset(to: string, link: string) { this.sent.push({ kind: 'reset', to, link }); }
 
+    /** Charger alerts, one email per admin per check. */
+    alerts: { to: string; items: { title: string; body: string; link: string }[] }[] = [];
+    async sendChargerAlerts(to: string, _name: string, items: { title: string; body: string; link: string }[]) { this.alerts.push({ to, items }); }
+
     tokenFor(to: string, kind: 'invite' | 'reset'): string {
         const m = [...this.sent].reverse().find(x => x.to === to && x.kind === kind);
         if (!m) throw new Error(`No ${kind} mail for ${to}`);

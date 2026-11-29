@@ -6,12 +6,14 @@ export const LIVE_CHANNEL = 'plugev_live';
 
 /** Something changed (see the LiveNotifications migration). Only ids: the portal re-reads what it shows. */
 export interface LiveChange {
-    kind: 'charger' | 'session' | 'command';
+    kind: 'charger' | 'session' | 'command' | 'notification';
     evseId: string | null;
     stationId: string;
     networkId: string;
-    /** The session or command, for those kinds. */
+    /** The session, command or notification, for those kinds. */
     id: string | null;
+    /** Notifications: whose it is (only that user is told). */
+    userId: string | null;
 }
 
 /**
@@ -21,7 +23,7 @@ export interface LiveChange {
 export type LiveBatch = { changes: LiveChange[] } | { resync: true };
 type Listener = (batch: LiveBatch) => void;
 
-const KINDS = new Set(['charger', 'session', 'command']);
+const KINDS = new Set(['charger', 'session', 'command', 'notification']);
 const UUID = /^[0-9a-f-]{36}$/i;
 
 /** Parses a notice; anything unexpected is dropped. */
@@ -36,8 +38,10 @@ export function parseNotice(payload: string | undefined): LiveChange | null {
     const id = (v: unknown) => (typeof v === 'string' && UUID.test(v) ? v : null);
     const stationId = id(p.s);
     const networkId = id(p.n);
+    const userId = id(p.u);
     if (!KINDS.has(p.k as string) || !stationId || !networkId) return null;
-    return { kind: p.k as LiveChange['kind'], evseId: id(p.e), stationId, networkId, id: id(p.id) };
+    if (p.k === 'notification' && !userId) return null;
+    return { kind: p.k as LiveChange['kind'], evseId: id(p.e), stationId, networkId, id: id(p.id), userId };
 }
 
 // changes are collected this long, so a burst (a status and a meter reading at once) goes out as one batch
@@ -88,7 +92,7 @@ export class LiveHub implements OnModuleInit, OnApplicationShutdown {
 
     /** Hands a change to the listeners as if the database had announced it (and for tests). */
     publish(change: LiveChange): void {
-        this.pending.set(`${change.kind}|${change.evseId}|${change.stationId}|${change.id}`, change);
+        this.pending.set(`${change.kind}|${change.evseId}|${change.stationId}|${change.id}|${change.userId}`, change);
         this.flushTimer ??= setTimeout(() => this.flush(), BATCH_MS);
     }
 

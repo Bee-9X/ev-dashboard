@@ -47,3 +47,26 @@ export function passwordResetMail(to: string, link: string, validMinutes: number
         html: layout('Reset your password', [body, expiry], { label: 'Choose a new password', url: link }, footer),
     };
 }
+
+export interface AlertMailItem {
+    title: string;
+    body: string;
+    /** The charger's page in the portal. */
+    link: string;
+}
+
+/** Charger alerts for one admin; alerts raised together (a site losing power) come as one email. */
+export function chargerAlertsMail(to: string, fullName: string, items: AlertMailItem[], portalUrl: string): MailMessage {
+    const one = items.length === 1;
+    const subject = one ? `PLUG EV: ${items[0].title}` : `PLUG EV: ${items.length} charger alerts`;
+    const intro = `Hello ${fullName},`;
+    const lines = items.map(i => `${i.title}. ${i.body}`);
+    const footer = 'You get these emails because you manage these chargers. You can turn them off under My Profile in the portal; the alerts stay in the portal.';
+    const action = one ? { label: 'Open the charger', url: items[0].link } : { label: 'Open PLUG EV', url: portalUrl };
+    return {
+        to,
+        subject,
+        text: [intro, '', ...items.flatMap(i => [`${i.title}`, i.body, i.link, '']), footer].join('\n'),
+        html: layout(one ? items[0].title : `${items.length} charger alerts`, [intro, ...lines], action, footer),
+    };
+}
