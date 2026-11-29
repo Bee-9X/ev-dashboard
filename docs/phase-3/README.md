@@ -27,9 +27,9 @@ admin portal :3000 ─────────────▶ API :4000 ──�
 | 2 | **Sessions on screen** (E3.5): session lists per charger, station and network; live energy and power while charging | ✅ (PR #8) |
 | 3 | **Remote commands from the portal** (E3.6): start, stop, reset, unlock, availability, configuration; permission checks and audit; the charger's actual answer | ✅ (PR #9) |
 | 4 | **Retire the Phase 0 stack**: `plugev-server`, the old portal with its charger console, and MongoDB (and the Atlas account) | ✅ (PR #10); closing the Atlas account is the product owner's step |
-| 5 | **Charger security** (E3.2): a password per charger (OCPP-J, HTTP Basic), allowed addresses (SOAP), refusals shown in the portal | ✅ (branch `phase-3-charger-security`) |
-| 6 | **Live updates** (E3.7): changes pushed to the portal instead of re-reading | Next |
-| 7 | **Alerts and outages** (E3.4): admins told when a charger goes offline or reports a fault; outages recorded | Planned |
+| 5 | **Charger security** (E3.2): a password per charger (OCPP-J, HTTP Basic), allowed addresses (SOAP), refusals shown in the portal | ✅ (PR #11) |
+| 6 | **Live updates** (E3.7): changes pushed to the portal instead of re-reading | ✅ (branch `phase-3-live-updates`) |
+| 7 | **Alerts and outages** (E3.4): admins told when a charger goes offline or reports a fault; outages recorded | Next |
 
 ## Step 3 in detail: remote commands
 
@@ -149,6 +149,46 @@ OCPP-J subprotocol, one connection per charger, dead connection detection.
 | `OCPP_REMOTE_ID_TAG` | `PLUGEV-ADMIN` | The card (idTag) a remote start from the portal uses unless another is typed in; always accepted |
 | `OCPP_COMMAND_TIMEOUT_MS` | `30000` | How long to wait for an OCPP 1.6 (JSON) charger to answer a command |
 | `OCPP_SOAP_COMMAND_TIMEOUT_MS` | `15000` | The same for SOAP chargers |
+
+## Step 6 in detail: live updates
+
+FR MON 005, backlog E3.7 (*WebSocket/SSE to portal and app, polling fallback*). Before this step every page re-read the
+API on a timer: charger pages every 15 s, commands every 2 s while one was pending, sessions every 15 s while one was
+charging. A charger going offline, a session starting or a command's answer took that long to show, or never showed on
+lists that did not poll.
+
+**How it works:**
+
+1. **The database announces changes.** Triggers on the charger, connector, live state, security, session, command
+   and meter reading tables send a notice on the `plugev_live` channel (PostgreSQL `LISTEN`/`NOTIFY`): what kind of
+   thing changed (`charger`, `session` or `command`), which charger, station and network, and the session or command
+   id. It works whatever part of the API made the change, and across several API instances. Notices are sent when the
+   transaction commits. A charger that was only *seen* again (its last-message time) is not news.
+2. **The API passes them on.** `LiveHub` listens on one dedicated connection, batches notices for 250 ms without
+   duplicates, and hands them to the open streams. `GET /api/v1/live` is a Server-Sent Events stream. It sends only the
+   changes the user may see, with the same permissions as the pages that show them: `evse.read` for chargers and
+   commands, `session.read` for sessions, each in the user's scope. The stream carries ids only, never data.
+3. **The portal re-reads what changed.** The portal opens one stream when someone signs in (with `fetch`, so the
+   access token goes in a header, not the URL). Each page re-reads its own charger, session or list through the normal
+   endpoints when a change concerns it, 0.4 s after the last change of a burst.
+
+**When updates stop arriving:**
+
+- **Fallback.** While the stream is down, pages re-read on the old timers. The header shows *Live* or *Live updates
+  paused*.
+- **Reconnecting.** The portal reconnects by itself, after 1, 2, 5, 10, then 30 s. After any gap it re-reads
+  everything on screen, since changes made meanwhile were not announced. The API does the same when it loses and
+  regains its database connection: it sends `resync`.
+- **Token expiry.** The stream ends when the access token expires (15 min). The portal reconnects with a fresh token,
+  so a role change applies within that time, as on every other endpoint.
+- **Hidden tabs.** A tab hidden for a minute closes its stream and reopens it when shown, because browsers allow only
+  a few open connections per server.
+- **Limits.** One user may have 8 streams open at once.
+- **Kept on a timer even while live:** the charger page every 60 s, for *last message … ago*; pending commands every
+  15 s, because *waiting* becomes *not confirmed* with time alone.
+
+**Not covered yet:** the customer app (Phase 4) will use the same stream. Notices go to every open stream of the API
+instance and are filtered there, which is fine for a few hundred portal users.
 
 ## Step 5 in detail: charger security
 

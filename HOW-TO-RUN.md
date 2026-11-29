@@ -311,6 +311,8 @@ What to check:
 | 6 | Disable a charger in the portal, then let it boot or start | charging refused; it stays online and its status keeps updating |
 | 7 | `SIM-001` → Connection security → *Set password*; restart the simulator without `--password`, then with it | without: *Refused: HTTP 401*, and *Last refused … sent no password* on the page; with: **Online** |
 | 8 | c1 → *Edit allowed addresses* → *Add … (where it last connected from)* → Save | c1 stays online. Change the address to `192.0.2.1`: c1 is refused, *Last refused … not allowed* |
+| 9 | Open `SIM-001`'s page (the header says **Live**), then stop and start the simulator, or start charging from another tab | the page changes within a second or two, without reloading |
+| 10 | Stop the API while a page is open, then start it again | header: *Live updates paused*, then **Live** again by itself; the page catches up |
 
 **Charging sessions** show under *Stations → Charging Sessions*, on each charger, station and network page, and on a
 connector while it charges (*Charging now*). The tablet can't simulate charging, so make one with the simulator: its
@@ -387,6 +389,7 @@ Docker and the local setup both use ports 4000 and 3003, so run one or the other
 | c1 stopped connecting after a restart | ngrok gave a new address | Put the new address in the tablet |
 | Portal says *Cannot reach the PLUG EV server* | API not running, or `VITE_API_URL` wrong | Start the API; check `plugev-admin\.env` |
 | `EADDRINUSE` / port already in use, or `start-dev` says a port is in use | That app already runs in another window (or in Docker) | `stop-dev.cmd`, or close that window |
+| Header says *Live updates paused* | The portal can't keep its live stream to the API open (API restarting, network) | It reconnects by itself, and pages refresh every few seconds meanwhile. If it stays paused, check the API is running |
 | Invitation or reset email never arrives | Emails are only logged (`MAIL_TRANSPORT=log`) | Copy the link from the API terminal |
 
 ### Forgot the PostgreSQL password

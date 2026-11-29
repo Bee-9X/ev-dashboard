@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { BatteryCharging, Cable, EvCharger, Network as NetworkIcon, Plus } from 'lucide-react';
 import { api, describeError } from '../../api/client';
+import { useLiveRefresh } from '../../live/LiveProvider';
 import type { ChargingSession, Evse, Network, Page, SessionStatus, Station } from '../../api/types';
 import { SESSION_STATUSES } from '../../api/types';
 import { useAuth } from '../../auth/AuthProvider';
@@ -84,15 +85,19 @@ function usePaged<T>(fetch: (page: number) => Promise<Page<T>>, page: number) {
     const [data, setData] = useState<Page<T> | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
-    const load = useCallback(async () => {
-        setLoading(true);
-        setError(null);
+    /** quiet: a refresh in the background (live updates), without the spinner and without replacing the list by an error */
+    const load = useCallback(async (quiet = false) => {
+        if (!quiet) {
+            setLoading(true);
+            setError(null);
+        }
         try {
             setData(await fetch(page));
+            setError(null);
         } catch (err) {
-            setError(describeError(err));
+            if (!quiet) setError(describeError(err));
         } finally {
-            setLoading(false);
+            if (!quiet) setLoading(false);
         }
     }, [fetch, page]);
     useEffect(() => {
@@ -330,6 +335,8 @@ function ChargersTab() {
         [networkId],
     );
     const { data, error, loading, load } = usePaged<Evse>(fetch, page);
+    // chargers going online or offline, or edited elsewhere
+    useLiveRefresh((c) => c.kind === 'charger' && (!networkId || c.networkId === networkId), () => void load(true));
     const [adding, setAdding] = useState(false);
     const [added, setAdded] = useState<Evse | null>(null);
     // chargers can be added to stations of active networks
@@ -422,15 +429,13 @@ function SessionsTab() {
     const { data, error, loading, load } = usePaged<ChargingSession>(fetch, page);
     const stations = networkId ? scopes.stations.filter((s) => s.networkId === networkId) : scopes.stations;
 
-    // sessions in progress: keep their energy and duration current
+    // sessions starting, charging and stopping; without live updates, re-read on a timer while one is charging
     const charging = data?.items.some((s) => s.status === 'active') ?? false;
-    useEffect(() => {
-        if (!charging) return;
-        const timer = setInterval(() => {
-            if (document.visibilityState === 'visible') void load();
-        }, SESSIONS_REFRESH_MS);
-        return () => clearInterval(timer);
-    }, [charging, load]);
+    useLiveRefresh(
+        (c) => c.kind === 'session' && (!networkId || c.networkId === networkId) && (!stationId || c.stationId === stationId),
+        () => void load(true),
+        { fallbackMs: charging ? SESSIONS_REFRESH_MS : null },
+    );
 
     const filter = (changes: Record<string, string>) => {
         const next = new URLSearchParams(params);

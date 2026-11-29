@@ -12,6 +12,7 @@ import {
     sessionCharger, sessionConnector, stopReasonLabel, unitLabel,
 } from './sessionFormat';
 import { SESSIONS_REFRESH_MS } from './SessionsTable';
+import { useLiveRefresh } from '../../../live/LiveProvider';
 
 export function SessionDetailPage() {
     const { sessionId = '' } = useParams();
@@ -34,15 +35,13 @@ export function SessionDetailPage() {
         void load();
     }, [load]);
 
-    // while charging, keep the numbers current
+    // new meter readings and the stop arrive as live updates; without them, re-read on a timer while charging
     const charging = session?.status === 'active';
-    useEffect(() => {
-        if (!charging) return;
-        const timer = setInterval(() => {
-            if (document.visibilityState === 'visible') api.getSession(sessionId).then(setSession, () => undefined);
-        }, SESSIONS_REFRESH_MS);
-        return () => clearInterval(timer);
-    }, [charging, sessionId]);
+    useLiveRefresh(
+        (c) => c.kind === 'session' && c.id === sessionId,
+        () => void api.getSession(sessionId).then(setSession, () => undefined),
+        { fallbackMs: charging ? SESSIONS_REFRESH_MS : null },
+    );
 
     if (notFound) {
         return (

@@ -22,6 +22,7 @@ import { ChargingModule } from './charging/charging.module';
 import { SessionsModule } from './sessions/sessions.module';
 import { CommandsModule } from './commands/commands.module';
 import { ChargerSecurityModule } from './charger-security/charger-security.module';
+import { LiveModule } from './live/live.module';
 import { UsersModule } from './users/users.module';
 
 export const JWT_ISSUER = 'plugev-api';
@@ -83,6 +84,7 @@ export const JWT_AUDIENCE = 'plugev';
         SessionsModule,
         CommandsModule,
         ChargerSecurityModule,
+        LiveModule,
     ],
     controllers: [HealthController],
     providers: [

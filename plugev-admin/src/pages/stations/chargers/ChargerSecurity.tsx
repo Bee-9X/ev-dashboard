@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { KeyRound, ListChecks, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { api, describeError } from '../../../api/client';
+import { useLiveRefresh } from '../../../live/LiveProvider';
 import type { ChargerSecurity, ConnectionRefusal, Evse } from '../../../api/types';
 import { ConfirmDialog, useSubmit } from '../../../components/dialogs';
 import { Alert, Button, CopyButton, Modal, TextAreaField, TextField } from '../../../components/ui';
@@ -44,8 +45,9 @@ export function ChargerSecuritySection({ evse, canEdit }: { evse: Evse; canEdit:
             (err) => setError(describeError(err)),
         );
     }, [evse.id]);
-    // the page reloads the charger every few seconds; a refused connection shows up with it
     useEffect(load, [load, evse.live?.lastSeenAt]);
+    // a refused connection is recorded on the charger: it arrives as a live update
+    useLiveRefresh((c) => c.kind === 'charger' && c.evseId === evse.id, load);
 
     const done = (s: ChargerSecurity, message: string) => {
         setSecurity(s);

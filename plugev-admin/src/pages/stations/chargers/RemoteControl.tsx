@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router';
 import { Gamepad2, RefreshCw, Settings2 } from 'lucide-react';
 import { api, describeError } from '../../../api/client';
+import { useLiveRefresh } from '../../../live/LiveProvider';
 import type { ChargerCommand, ChargerConfiguration, Connector, Evse } from '../../../api/types';
 import { useAuth } from '../../../auth/AuthProvider';
 import { ConfirmDialog, useSubmit } from '../../../components/dialogs';
@@ -11,6 +12,7 @@ import { evseTitle, timeAgo } from '../equipment';
 
 /** How often the command list refreshes while a command waits for the charger. */
 export const COMMAND_POLL_MS = 2000;
+const COMMAND_LIVE_POLL_MS = 15000;
 
 // ---------- words ----------
 
@@ -86,12 +88,13 @@ export function useCommands(evseId: string, onSettled: () => void) {
         void load();
     }, [load]);
 
+    // a command's answer and confirmation arrive as live updates; without them, re-read quickly while one is pending.
+    // A confirmation that never comes turns into "not confirmed" with time alone, so re-read now and then anyway.
     const pending = commands?.some(isPending) ?? false;
-    useEffect(() => {
-        if (!pending) return;
-        const timer = setInterval(() => void load(), COMMAND_POLL_MS);
-        return () => clearInterval(timer);
-    }, [pending, load]);
+    useLiveRefresh((c) => c.kind === 'command' && c.evseId === evseId, () => void load(), {
+        fallbackMs: pending ? COMMAND_POLL_MS : null,
+        liveMs: pending ? COMMAND_LIVE_POLL_MS : null,
+    });
 
     /** Sends a command (the API answers at once) and starts following it. */
     const issue = useCallback(
