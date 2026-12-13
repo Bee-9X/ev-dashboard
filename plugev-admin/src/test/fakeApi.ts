@@ -1,5 +1,14 @@
 import { vi } from 'vitest';
-import type { Me } from '../api/types';
+import type { Dashboard, Me } from '../api/types';
+
+const NONE = { available: 0, in_use: 0, faulted: 0, unavailable: 0, offline: 0, unknown: 0, disabled: 0 };
+export const EMPTY_DASHBOARD: Dashboard = {
+    generatedAt: '2026-12-13T08:00:00Z', networks: null, stations: 0,
+    chargers: { total: 0, online: 0, offline: 0, neverConnected: 0, disabled: 0 },
+    connectors: { ...NONE, total: 0 },
+    sessions: { active: 0, powerKw: 0, today: 0, month: 0, energyTodayKwh: 0, energyMonthKwh: 0 },
+    openOutages: 0, attention: [], attentionTotal: 0, stationsOnMap: [],
+};
 
 type Reply = { status?: number; body?: unknown; stream?: ReadableStream<Uint8Array> };
 export type Handler = (body: any, init: RequestInit, url: URL) => Reply | Promise<Reply>;
@@ -20,6 +29,10 @@ export function fakeApi(routes: Record<string, Handler>) {
         if (!handler && (key === 'GET /notifications' || /^GET \/evses\/[^/]+\/outages$/.test(key))) {
             const empty = { items: [], page: 1, pageSize: 10, total: 0, unread: 0 };
             return new Response(JSON.stringify(empty), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
+        // the home page's overview, for tests about something else: an empty platform
+        if (!handler && key === 'GET /dashboard') {
+            return new Response(JSON.stringify(EMPTY_DASHBOARD), { status: 200, headers: { 'Content-Type': 'application/json' } });
         }
         if (!handler) throw new Error(`fakeApi: no route for ${key}`);
         const body = typeof init.body === 'string' ? JSON.parse(init.body) : undefined;

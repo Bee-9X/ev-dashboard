@@ -53,6 +53,11 @@ offline for `ALERT_OFFLINE_AFTER_SEC`, at once for a fault, and on recovery. Ale
 Portal: `GET /notifications` (with the `unread` count), `PATCH /notifications/:id/read`, `POST /notifications/read-all`,
 and `GET`/`PUT /notifications/preferences` (`{email}`).
 
+Dashboard (FR MON 001, spec 13.1): `GET /dashboard` gives the portal's home page in one call, within the user's scope
+(archived networks left out): chargers online, offline and never connected; connectors by state; sessions active, today
+and this month with their energy (in each station's time zone); open outages; up to 12 problems that need attention; and
+each station with its coordinates and connector counts, for the map.
+
 Charger security (spec 7.5, 11.4): `GET /evses/:id/security`, `POST`/`DELETE /evses/:id/security/password` and
 `PUT /evses/:id/security/allowed-addresses`. OCPP-J chargers with a password send it with HTTP Basic authentication
 (user name = Charger ID); SOAP chargers are limited to their allowed addresses. Each connection is checked before any

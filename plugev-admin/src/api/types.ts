@@ -422,3 +422,46 @@ export interface AppNotification {
 }
 
 export type NotificationPage = Page<AppNotification> & { unread: number };
+
+/** What a connector is doing, as the dashboard counts it. */
+export type ConnectorState = 'available' | 'in_use' | 'faulted' | 'unavailable' | 'offline' | 'unknown' | 'disabled';
+export type ConnectorCounts = Record<ConnectorState, number>;
+
+export interface AttentionItem {
+    evseId: string;
+    charger: string;
+    stationId: string;
+    station: string;
+    problem: 'offline' | 'fault' | 'never_connected';
+    connectorNumber: number | null;
+    since: string | null;
+    detail: string | null;
+}
+
+export interface MapStation {
+    id: string;
+    name: string;
+    networkId: string;
+    network: string;
+    status: StationStatus;
+    publicVisible: boolean;
+    latitude: number | null;
+    longitude: number | null;
+    chargers: number;
+    connectors: ConnectorCounts;
+}
+
+/** The operations overview on the home page (FR MON 001), within the user's scope. */
+export interface Dashboard {
+    generatedAt: string;
+    /** null unless the user oversees the whole platform. */
+    networks: number | null;
+    stations: number;
+    chargers: { total: number; online: number; offline: number; neverConnected: number; disabled: number };
+    connectors: ConnectorCounts & { total: number };
+    sessions: { active: number; powerKw: number; today: number; month: number; energyTodayKwh: number; energyMonthKwh: number };
+    openOutages: number;
+    attention: AttentionItem[];
+    attentionTotal: number;
+    stationsOnMap: MapStation[];
+}

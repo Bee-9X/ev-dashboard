@@ -316,6 +316,7 @@ What to check:
 | 11 | Sign in as a Network or Station Admin of `SIM-001`'s station. Stop the simulator for more than 5 minutes, then start it | the charger page lists an *Offline* outage. The bell shows *Charger offline* after 5 minutes, then *Charger back online*. The API terminal shows the email (`MAIL_TRANSPORT=log`) |
 | 12 | *My Profile → Charger alerts*: untick *Also email them* | alerts still appear under the bell, but no more emails |
 | 13 | As Super Admin, *Mark inactive* `SIM-001`'s station (or suspend its network), then start charging in the simulator or with *Remote Start* | the simulator's card is *Blocked*; *Remote Start* says the station (or network) is not active. A session already charging carries on. *Mark active* again afterwards |
+| 14 | Give `SIM-001`'s station its coordinates (*Edit details*, e.g. `6.8418, 79.9654`), then open **Dashboard** | the station is a dot on the Sri Lanka map, listed under its district; *Live status* counts its connectors. Stop the simulator: after `CHARGER_OFFLINE_AFTER_SEC` the dot turns grey and the charger appears under *Needs attention* |
 
 **Charging sessions** show under *Stations → Charging Sessions*, on each charger, station and network page, and on a
 connector while it charges (*Charging now*). The tablet can't simulate charging, so make one with the simulator: its
