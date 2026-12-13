@@ -25,6 +25,7 @@ import { ChargerSecurityModule } from './charger-security/charger-security.modul
 import { LiveModule } from './live/live.module';
 import { OutagesModule } from './outages/outages.module';
 import { DashboardModule } from './dashboard/dashboard.module';
+import { ReportsModule } from './reports/reports.module';
 import { UsersModule } from './users/users.module';
 
 export const JWT_ISSUER = 'plugev-api';
@@ -89,6 +90,7 @@ export const JWT_AUDIENCE = 'plugev';
         LiveModule,
         OutagesModule,
         DashboardModule,
+        ReportsModule,
     ],
     controllers: [HealthController],
     providers: [

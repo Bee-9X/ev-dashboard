@@ -1,5 +1,5 @@
 import type { AuditRecord } from '../../api/types';
-import { roleLabel } from '../format';
+import { formatDate, roleLabel } from '../format';
 
 /** What each recorded action means, in plain words. Unknown actions are shown by their code. */
 export const ACTION_LABELS: Record<string, string> = {
@@ -36,6 +36,7 @@ export const ACTION_LABELS: Record<string, string> = {
     'connector.create': 'Added a connector',
     'connector.update': 'Edited a connector',
     'connector.status_change': 'Enabled or disabled a connector',
+    'report.export': 'Exported a report',
 };
 
 export const AREAS: { value: string; label: string }[] = [
@@ -46,6 +47,7 @@ export const AREAS: { value: string; label: string }[] = [
     { value: 'station', label: 'Stations' },
     { value: 'evse', label: 'Chargers and commands' },
     { value: 'connector', label: 'Connectors' },
+    { value: 'report', label: 'Report exports' },
 ];
 
 export const OUTCOMES: { value: AuditRecord['outcome']; label: string }[] = [
@@ -103,6 +105,16 @@ function show(v: unknown): string {
 export function detailsSummary(r: Pick<AuditRecord, 'action' | 'details'>): string {
     const d = r.details ?? {};
     const parts: string[] = [];
+    if (r.action === 'report.export') {
+        const day = (v: unknown) => (typeof v === 'string' ? formatDate(v) : '?');
+        // the period ends at the start of the day after the last one
+        const last = typeof d.to === 'string' ? new Date(new Date(d.to).getTime() - 1).toISOString() : null;
+        parts.push(`${day(d.from)} – ${day(last)}`);
+        if (typeof d.groupBy === 'string') parts.push(`per ${d.groupBy}`);
+        if (typeof d.status === 'string') parts.push(`status ${d.status}`);
+        if (typeof d.rows === 'number') parts.push(`${d.rows} rows${d.truncated ? ' (cut short)' : ''}`);
+        return parts.join(' · ');
+    }
     if (r.action === 'evse.command' && typeof d.command === 'string') {
         parts.push(d.command.replace(/([a-z])([A-Z])/g, '$1 $2') + (typeof d.connectorNumber === 'number' ? ` · connector ${d.connectorNumber}` : ''));
     }

@@ -62,6 +62,13 @@ Audit log (spec 3.2, 11.3): `GET /audit-logs`, newest first, with names (`actor`
 `stationName`). Filters: `action`, `area` (e.g. `evse` for `evse.*`), `actor` (part of a name or email), `actorUserId`,
 `resourceType`, `resourceId`, `networkId`, `stationId`, `outcome`, `from`, `to`. Network Admins get their own networks' records.
 
+Reports (FR REP 001–004, AC 10): `GET /reports/:kind` with `kind` = `sessions`, `energy` or `uptime`, for a period
+(`from`, `to`, at most 400 days) and optionally `networkId`, `stationId`, `evseId`, `status` (sessions) and `groupBy` =
+`station`, `charger` or `day` (energy). The answer is a table (`columns`, `rows`, `totals`), up to 500 rows.
+`GET /reports/:kind/export` returns the same report as CSV (up to 100,000 rows), needs `report.export`, and is recorded
+in the audit log (`report.export`). Sessions and energy need `session.read`, uptime `evse.read`; each user gets only
+their own networks or stations.
+
 Charger security (spec 7.5, 11.4): `GET /evses/:id/security`, `POST`/`DELETE /evses/:id/security/password` and
 `PUT /evses/:id/security/allowed-addresses`. OCPP-J chargers with a password send it with HTTP Basic authentication
 (user name = Charger ID); SOAP chargers are limited to their allowed addresses. Each connection is checked before any

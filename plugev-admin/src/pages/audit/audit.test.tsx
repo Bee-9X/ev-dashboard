@@ -38,6 +38,10 @@ describe('audit texts', () => {
             .toBe('Remote Start Transaction · connector 1');
         expect(detailsSummary({ action: 'user.status_change', details: { from: 'active', to: 'suspended', reason: 'Left the company' } }))
             .toBe('active → suspended; reason: Left the company');
+        const exported = detailsSummary({ action: 'report.export', details: {
+            from: new Date(2026, 11, 1).toISOString(), to: new Date(2026, 11, 14).toISOString(), groupBy: 'station', status: null, rows: 2, truncated: false,
+        } });
+        expect(exported).toMatch(/^Dec 1, 2026 – Dec 13, 2026 · per station · 2 rows$|1 Dec 2026 – 13 Dec 2026 · per station · 2 rows/);
         expect(resourceLink({ resourceType: 'connector', resourceId: 'c9', details: { evseId: 'e1' } })).toBe('/stations/chargers/e1');
         expect(resourceLink({ resourceType: 'role', resourceId: 'NETWORK_ADMIN', details: {} })).toBeNull();
     });
