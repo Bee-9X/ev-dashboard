@@ -58,6 +58,10 @@ Dashboard (FR MON 001, spec 13.1): `GET /dashboard` gives the portal's home page
 and this month with their energy (in each station's time zone); open outages; up to 12 problems that need attention; and
 each station with its coordinates and connector counts, for the map.
 
+Audit log (spec 3.2, 11.3): `GET /audit-logs`, newest first, with names (`actor`, `resourceName`, `networkName`,
+`stationName`). Filters: `action`, `area` (e.g. `evse` for `evse.*`), `actor` (part of a name or email), `actorUserId`,
+`resourceType`, `resourceId`, `networkId`, `stationId`, `outcome`, `from`, `to`. Network Admins get their own networks' records.
+
 Charger security (spec 7.5, 11.4): `GET /evses/:id/security`, `POST`/`DELETE /evses/:id/security/password` and
 `PUT /evses/:id/security/allowed-addresses`. OCPP-J chargers with a password send it with HTTP Basic authentication
 (user name = Charger ID); SOAP chargers are limited to their allowed addresses. Each connection is checked before any

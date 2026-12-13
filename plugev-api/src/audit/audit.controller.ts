@@ -1,50 +1,39 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { ApiBearerAuth, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
-import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
-import { DataSource } from 'typeorm';
+import { ApiBearerAuth, ApiOperation, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
+import { IsIn, IsISO8601, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 import type { AccessContext } from '../access/access-context';
 import { Access, RequirePermissions } from '../access/decorators';
 import { P } from '../access/permissions';
-import { Page, PageQueryDto, toPage } from '../common/pagination';
-import { AuditLogEntity } from '../database/entities';
+import { Page, PageQueryDto } from '../common/pagination';
+import { AUDIT_AREAS, AuditRecordView, AuditService } from './audit.service';
 
 class AuditQueryDto extends PageQueryDto {
     @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(100) action?: string;
+    @ApiPropertyOptional({ enum: AUDIT_AREAS, description: 'Actions of one kind of resource, e.g. evse for evse.*' })
+    @IsOptional() @IsIn(AUDIT_AREAS) area?: string;
     @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(100) resourceType?: string;
     @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(100) resourceId?: string;
     @ApiPropertyOptional() @IsOptional() @IsUUID() actorUserId?: string;
+    @ApiPropertyOptional({ description: 'Part of the name or email of who did it' }) @IsOptional() @IsString() @MaxLength(100) actor?: string;
     @ApiPropertyOptional() @IsOptional() @IsUUID() networkId?: string;
+    @ApiPropertyOptional() @IsOptional() @IsUUID() stationId?: string;
     @ApiPropertyOptional({ enum: ['success', 'denied', 'failure'] })
     @IsOptional() @IsIn(['success', 'denied', 'failure']) outcome?: string;
+    @ApiPropertyOptional({ description: 'From this time (inclusive), ISO 8601' }) @IsOptional() @IsISO8601() from?: string;
+    @ApiPropertyOptional({ description: 'Before this time (exclusive), ISO 8601' }) @IsOptional() @IsISO8601() to?: string;
 }
 
 @ApiTags('Audit')
 @ApiBearerAuth()
 @Controller('audit-logs')
 export class AuditController {
-    constructor(private readonly db: DataSource) {}
+    constructor(private readonly audit: AuditService) {}
 
     /** Super Admin sees everything; Network Admin sees records of their own network(s). */
     @Get()
     @RequirePermissions(P.AUDIT_READ)
-    async list(@Access() ctx: AccessContext, @Query() q: AuditQueryDto): Promise<Page<AuditLogEntity>> {
-        const qb = this.db.getRepository(AuditLogEntity).createQueryBuilder('a');
-        const scope = ctx.scopeFor(P.AUDIT_READ);
-        if (!scope.all) {
-            if (scope.networkIds.length === 0) return toPage([], 0, q);
-            qb.andWhere('a.network_id IN (:...nets)', { nets: scope.networkIds });
-        }
-        if (q.action) qb.andWhere('a.action = :action', { action: q.action });
-        if (q.resourceType) qb.andWhere('a.resource_type = :rt', { rt: q.resourceType });
-        if (q.resourceId) qb.andWhere('a.resource_id = :rid', { rid: q.resourceId });
-        if (q.actorUserId) qb.andWhere('a.actor_user_id = :actor', { actor: q.actorUserId });
-        if (q.networkId) qb.andWhere('a.network_id = :net', { net: q.networkId });
-        if (q.outcome) qb.andWhere('a.outcome = :outcome', { outcome: q.outcome });
-        const [items, total] = await qb
-            .orderBy('a.occurred_at', 'DESC')
-            .skip((q.page - 1) * q.pageSize)
-            .take(q.pageSize)
-            .getManyAndCount();
-        return toPage(items, total, q);
+    @ApiOperation({ summary: 'Who did what, when and with what outcome; newest first' })
+    list(@Access() ctx: AccessContext, @Query() q: AuditQueryDto): Promise<Page<AuditRecordView>> {
+        return this.audit.list(ctx, q);
     }
 }

@@ -12,13 +12,35 @@ stay in Phase 5: they only matter once drivers pay.
 | Step | What | Status |
 |---|---|---|
 | 1 | **Suspension stops charging** (FR NET 005): a suspended or archived network, or an inactive station, takes no new charging sessions; running ones finish | ✅ (PR #14) |
-| 2 | **Operations dashboard** (FR MON 001, §13.1): connectors by status, active sessions, energy today and this month, open outages, chargers needing attention, and the **map of Sri Lanka** with the stations, as in the old portal; live, within each role's scope | ✅ (branch `admin-2-dashboard-map`) |
-| 3 | **Audit log page** (§3.2, §11.3): who did what, when, with what outcome; filters by person, action and date | |
+| 2 | **Operations dashboard** (FR MON 001, §13.1): connectors by status, active sessions, energy today and this month, open outages, chargers needing attention, and the **map of Sri Lanka** with the stations, as in the old portal; live, within each role's scope | ✅ (PR #15) |
+| 3 | **Audit log page** (§3.2, §11.3): who did what, when, with what outcome; filters by person, action and date | ✅ (branch `admin-3-audit-log`) |
 | 4 | **Reports with CSV export** (FR REP 001–004, AC 10): sessions, energy per station or charger, uptime and outages (fault frequency, time to repair); each export audited | |
 | 5 | **Maintenance tickets** (FR SUP 002), optional: raise, assign and close fault and repair records per charger | |
 
 Going live on a server (hosting, HTTPS and `wss://`, a real mail provider, backups with a restore test, AC 12) is a
 separate decision.
+
+## Step 3 in detail: the audit log
+
+*Audit Log* in the menu (`/audit`), for Super Admins (the whole platform) and Network Admins (their own networks).
+Station Admins do not have it.
+
+| Column | What it shows |
+|---|---|
+| When | The time of the change |
+| Who | Name, email and role at the time; *System* for automatic actions, such as a lockout after failed sign-ins |
+| What | The action in plain words (*Enabled or disabled a charger*), the thing changed with a link to it, and what changed (*status: active → disabled*). *More* shows the action code, correlation ID, IP address and the full record |
+| Where | Station and network, or *Platform* |
+| Outcome | Done, Denied or Failed |
+
+- **Filters:** who (part of a name or email), what (accounts, roles, sign-in security, networks, stations, chargers and
+  commands, connectors), outcome, and a range of days. They are kept in the page address, so a filtered view can be
+  bookmarked or shared.
+- **API:** `GET /api/v1/audit-logs` now also returns `actor`, `resourceName`, `networkName` and `stationName`, and takes
+  `area`, `actor`, `stationId`, `from` and `to`. The earlier fields and filters are unchanged.
+- **Records cannot be changed or deleted** from the portal or the API (spec 3.2).
+- **Not covered:** sign-in events (each sign-in, failure and sign-out, FR AUTH 005) are recorded separately and not
+  shown yet; exporting the log comes with reports (step 4).
 
 ## Step 2 in detail: the dashboard and the map
 

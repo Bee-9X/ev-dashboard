@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import {
-    Activity, ChevronRight, CircleDollarSign, EvCharger, House, Landmark, LogOut, Menu, PlugZap, UserRound,
+    Activity, ChevronRight, CircleDollarSign, EvCharger, House, Landmark, LogOut, Menu, PlugZap, ScrollText, UserRound,
     UserRoundCog, X,
 } from 'lucide-react';
 import logo from '../assets/logo-grey.png';
@@ -33,6 +33,7 @@ const MANAGEMENT: NavEntry[] = [
         ],
     },
     { label: 'Stations', icon: EvCharger, to: '/stations', permission: 'station.read' },
+    { label: 'Audit Log', icon: ScrollText, to: '/audit', permission: 'audit.read' },
 ];
 
 const ACTIVITY: NavEntry[] = [
@@ -46,6 +47,7 @@ export function crumbsFor(path: string): string[] {
     if (path === '/profile') return ['User', 'My Profile'];
     if (path === '/users') return ['User', 'User Management'];
     if (path.startsWith('/users/')) return ['User', 'User Management', 'User Profile'];
+    if (path === '/audit') return ['Audit Log'];
     if (path === '/stations') return ['Stations'];
     if (path.startsWith('/stations/chargers/')) return ['Stations', 'Charger Terminals', 'Terminal Information'];
     if (path.startsWith('/stations/sessions/')) return ['Stations', 'Charging Sessions', 'Session Information'];
