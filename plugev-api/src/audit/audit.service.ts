@@ -7,7 +7,7 @@ import { Page, toPage } from '../common/pagination';
 import { AuditLogEntity, AuditOutcome } from '../database/entities';
 
 /** The first part of an action ("evse" in "evse.command"): the kind of thing it changed. */
-export const AUDIT_AREAS = ['auth', 'user', 'role', 'network', 'station', 'evse', 'connector', 'report'];
+export const AUDIT_AREAS = ['auth', 'user', 'role', 'network', 'station', 'evse', 'connector', 'report', 'ticket'];
 
 /** One audit record as the portal shows it: the stored record, plus names for the ids in it. */
 export interface AuditRecordView {
@@ -129,6 +129,7 @@ export class AuditService {
                             WHEN 'connector' THEN (SELECT COALESCE(e.name, e.protocol_identity) || ', connector ' || c.connector_number
                                                    FROM connectors c JOIN evses e ON e.id = c.evse_id WHERE c.id::text = a.resource_id)
                             WHEN 'report' THEN initcap(a.resource_id) || ' report'
+                            WHEN 'ticket' THEN (SELECT 'T-' || x.number || ': ' || x.title FROM maintenance_tickets x WHERE x.id::text = a.resource_id)
                         END AS resource_name
                  FROM audit_logs a
                  LEFT JOIN users u ON u.id = a.actor_user_id

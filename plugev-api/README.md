@@ -69,6 +69,13 @@ Reports (FR REP 001–004, AC 10): `GET /reports/:kind` with `kind` = `sessions`
 in the audit log (`report.export`). Sessions and energy need `session.read`, uptime `evse.read`; each user gets only
 their own networks or stations.
 
+Maintenance tickets (FR SUP 002): `GET /tickets` (filters `status` = `open`, `in_progress`, `closed` or `active`,
+`priority`, `networkId`, `stationId`, `evseId`, `assignee` = a user id, `me` or `none`, `q` = title or number; with
+`counts` by status), `GET /tickets/:id` (with its timeline), `POST /tickets` (for a station, optionally a charger,
+connector and outage), `PATCH /tickets/:id` (details, priority, `assigneeId`, `status`; closing needs `resolution`),
+`POST /tickets/:id/comments` and `GET /tickets/assignees?stationId=`. `ticket.read` to view, `ticket.manage` to change;
+the assignee is emailed. A charger's outages (`GET /evses/:id/outages`) carry the ticket raised for each.
+
 Charger security (spec 7.5, 11.4): `GET /evses/:id/security`, `POST`/`DELETE /evses/:id/security/password` and
 `PUT /evses/:id/security/allowed-addresses`. OCPP-J chargers with a password send it with HTTP Basic authentication
 (user name = Charger ID); SOAP chargers are limited to their allowed addresses. Each connection is checked before any

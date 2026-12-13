@@ -14,11 +14,34 @@ stay in Phase 5: they only matter once drivers pay.
 | 1 | **Suspension stops charging** (FR NET 005): a suspended or archived network, or an inactive station, takes no new charging sessions; running ones finish | ✅ (PR #14) |
 | 2 | **Operations dashboard** (FR MON 001, §13.1): connectors by status, active sessions, energy today and this month, open outages, chargers needing attention, and the **map of Sri Lanka** with the stations, as in the old portal; live, within each role's scope | ✅ (PR #15) |
 | 3 | **Audit log page** (§3.2, §11.3): who did what, when, with what outcome; filters by person, action and date | ✅ (PR #16) |
-| 4 | **Reports with CSV export** (FR REP 001–004, AC 10): sessions, energy per station or charger, uptime and outages (fault frequency, time to repair); each export audited | ✅ (branch `admin-4-reports`) |
-| 5 | **Maintenance tickets** (FR SUP 002), optional: raise, assign and close fault and repair records per charger | |
+| 4 | **Reports with CSV export** (FR REP 001–004, AC 10): sessions, energy per station or charger, uptime and outages (fault frequency, time to repair); each export audited | ✅ (PR #17) |
+| 5 | **Maintenance tickets** (FR SUP 002), optional: raise, assign and close fault and repair records per charger | ✅ (branch `admin-5-maintenance-tickets`) |
 
 Going live on a server (hosting, HTTPS and `wss://`, a real mail provider, backups with a restore test, AC 12) is a
 separate decision.
+
+## Step 5 in detail: maintenance tickets
+
+*Maintenance* in the menu (`/tickets`): fault and repair records for the stations each admin looks after (FR SUP 002).
+Super Admins, Network Admins and Station Admins all have it, each within their scope; the spec lets Station Admins
+"raise maintenance/fault records". Two new permissions: `ticket.read` and `ticket.manage` (raise, assign, update,
+comment, close).
+
+| Part | What it does |
+|---|---|
+| **A ticket** | Numbered T-1, T-2, ...; for a station, a charger or one connector; a kind (fault, repair, inspection, other), a priority (urgent, high, normal, low), a title and a description |
+| **Raising one** | *Raise ticket* on the Maintenance page or on a charger's page. On the charger's **Outages** list, *Raise ticket* on an outage fills in the charger, connector and what happened, and links the two: the outage then shows its ticket |
+| **Assigning** | To anyone who may manage tickets at that station (its Station Admins, the network's admins, Super Admins). The person assigned gets an email, unless they assigned it to themselves |
+| **Working it** | Open → *Start work* (in progress) → *Close ticket*, which asks what was done. A closed ticket can be reopened |
+| **Timeline** | Comments and every change (status, assignee, priority, details), with who and when |
+| **List** | Tabs *Open*, *Assigned to me*, *Closed*, *All* with counts; most urgent first; search by title or number (T-12); filter by priority and station. A charger's page lists its tickets |
+
+- **Audit log:** raising, editing, assigning and closing are recorded (*What → Maintenance tickets*); comments stay
+  in the ticket's timeline.
+- **Live:** the list, the ticket and the charger page update when a ticket changes elsewhere.
+- **Kept:** a ticket stays when its charger is removed (it then shows *Removed*).
+- **Not included:** tickets from EV users (FR SUP 001, with the mobile app); opening a ticket automatically for every
+  outage; due dates and SLA timers; photos and attachments.
 
 ## Step 4 in detail: reports with CSV export
 

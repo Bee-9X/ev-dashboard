@@ -407,6 +407,8 @@ export interface Outage {
     reason: string | null;
     /** When the admins were told; null if it ended before an alert was due. */
     alertedAt: string | null;
+    /** The latest maintenance ticket raised for this outage. */
+    ticket?: { id: string; number: number; status: TicketStatus } | null;
 }
 
 export type NotificationKind = 'charger_offline' | 'charger_online' | 'charger_fault' | 'fault_cleared';
@@ -533,3 +535,85 @@ export type ReportQuery = {
     status?: string;
     groupBy?: EnergyGroup;
 };
+
+export type TicketCategory = 'fault' | 'repair' | 'inspection' | 'other';
+export type TicketPriority = 'low' | 'normal' | 'high' | 'urgent';
+export type TicketStatus = 'open' | 'in_progress' | 'closed';
+
+export interface TicketPerson {
+    id: string;
+    fullName: string;
+    email: string;
+}
+
+/** A maintenance ticket (FR SUP 002). */
+export interface Ticket {
+    id: string;
+    number: number;
+    networkId: string;
+    networkName: string;
+    stationId: string;
+    stationName: string;
+    evseId: string | null;
+    chargerName: string | null;
+    chargerId: string | null;
+    connectorNumber: number | null;
+    outage: { id: string; kind: 'offline' | 'fault'; startedAt: string; endedAt: string | null } | null;
+    category: TicketCategory;
+    priority: TicketPriority;
+    status: TicketStatus;
+    title: string;
+    description: string;
+    assignee: TicketPerson | null;
+    createdBy: TicketPerson | null;
+    createdAt: string;
+    updatedAt: string;
+    closedAt: string | null;
+    closedBy: TicketPerson | null;
+    resolution: string | null;
+}
+
+export interface TicketEvent {
+    id: string;
+    at: string;
+    kind: 'created' | 'comment' | 'status' | 'assigned' | 'priority' | 'edited';
+    user: TicketPerson | null;
+    body: string | null;
+    data: Record<string, unknown>;
+}
+
+export type TicketDetail = Ticket & { events: TicketEvent[]; canManage: boolean };
+export type TicketPage = Page<Ticket> & { counts: { open: number; inProgress: number; closed: number; mine: number } };
+
+export type TicketQuery = {
+    page?: number;
+    pageSize?: number;
+    status?: TicketStatus | 'active';
+    priority?: TicketPriority;
+    stationId?: string;
+    evseId?: string;
+    assignee?: string;
+    q?: string;
+};
+
+export interface TicketInput {
+    stationId: string;
+    evseId?: string;
+    connectorNumber?: number;
+    outageId?: string;
+    category: TicketCategory;
+    priority: TicketPriority;
+    title: string;
+    description?: string;
+    assigneeId?: string;
+}
+
+export interface TicketUpdate {
+    title?: string;
+    description?: string;
+    category?: TicketCategory;
+    priority?: TicketPriority;
+    assigneeId?: string | null;
+    status?: TicketStatus;
+    resolution?: string;
+}

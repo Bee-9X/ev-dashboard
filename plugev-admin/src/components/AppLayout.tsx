@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ComponentType } from 're
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import {
     Activity, ChevronRight, CircleDollarSign, EvCharger, FileBarChart, House, Landmark, LogOut, Menu, PlugZap, ScrollText, UserRound,
-    UserRoundCog, X,
+    UserRoundCog, Wrench, X,
 } from 'lucide-react';
 import logo from '../assets/logo-grey.png';
 import { useAuth } from '../auth/AuthProvider';
@@ -33,6 +33,7 @@ const MANAGEMENT: NavEntry[] = [
         ],
     },
     { label: 'Stations', icon: EvCharger, to: '/stations', permission: 'station.read' },
+    { label: 'Maintenance', icon: Wrench, to: '/tickets', permission: 'ticket.read' },
     { label: 'Reports', icon: FileBarChart, to: '/reports', permission: 'session.read' },
     { label: 'Audit Log', icon: ScrollText, to: '/audit', permission: 'audit.read' },
 ];
@@ -49,6 +50,8 @@ export function crumbsFor(path: string): string[] {
     if (path === '/users') return ['User', 'User Management'];
     if (path.startsWith('/users/')) return ['User', 'User Management', 'User Profile'];
     if (path === '/reports') return ['Reports'];
+    if (path === '/tickets') return ['Maintenance'];
+    if (path.startsWith('/tickets/')) return ['Maintenance', 'Ticket'];
     if (path === '/audit') return ['Audit Log'];
     if (path === '/stations') return ['Stations'];
     if (path.startsWith('/stations/chargers/')) return ['Stations', 'Charger Terminals', 'Terminal Information'];

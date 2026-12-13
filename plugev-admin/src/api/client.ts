@@ -1,6 +1,6 @@
 import { session } from './session';
 import type {
-    ApiErrorBody, AuditQuery, AuditRecord, Report, ReportKind, ReportQuery, ChargerCommand, Dashboard, ChargerConfiguration, ChargerSecurity, ChargingSession, ChargingSessionDetail, ConnectorInput, EnrolledSignIn, EquipmentStatus, Evse, EvseInput, LoginResult, NotificationPage, Outage, Me, MfaSetup, MfaStatus, Network,
+    ApiErrorBody, AuditQuery, AuditRecord, Report, ReportKind, ReportQuery, TicketDetail, TicketInput, TicketPage, TicketPerson, TicketQuery, TicketUpdate, ChargerCommand, Dashboard, ChargerConfiguration, ChargerSecurity, ChargingSession, ChargingSessionDetail, ConnectorInput, EnrolledSignIn, EquipmentStatus, Evse, EvseInput, LoginResult, NotificationPage, Outage, Me, MfaSetup, MfaStatus, Network,
     NetworkStatus, Page, RoleTarget, SessionQuery, SignedIn, Station, StationDetails, StationStatus, TokenResponse, UserStatus, UserSummary,
 } from './types';
 
@@ -232,6 +232,16 @@ export const api = {
     report: (kind: ReportKind, q: ReportQuery) => request<Report>(`/reports/${kind}${query(q)}`),
     /** The same report as a CSV file (needs report.export); the server records the export. */
     exportReport: (kind: ReportKind, q: ReportQuery) => download(`/reports/${kind}/export${query(q)}`),
+
+    /** Maintenance tickets in my scope: open and in progress first, most urgent first. */
+    tickets: (q: TicketQuery) => request<TicketPage>(`/tickets${query(q)}`),
+    getTicket: (id: string) => request<TicketDetail>(`/tickets/${encodeURIComponent(id)}`),
+    createTicket: (body: TicketInput) => request<TicketDetail>('/tickets', { method: 'POST', body }),
+    updateTicket: (id: string, body: TicketUpdate) => request<TicketDetail>(`/tickets/${encodeURIComponent(id)}`, { method: 'PATCH', body }),
+    commentTicket: (id: string, text: string) =>
+        request<TicketDetail>(`/tickets/${encodeURIComponent(id)}/comments`, { method: 'POST', body: { body: text } }),
+    /** Who a ticket at this station can be assigned to. */
+    ticketAssignees: (stationId: string) => request<TicketPerson[]>(`/tickets/assignees${query({ stationId })}`),
 
     /** The operations overview on the home page, within my scope. */
     dashboard: () => request<Dashboard>('/dashboard'),

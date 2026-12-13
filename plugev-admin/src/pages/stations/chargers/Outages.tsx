@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { History } from 'lucide-react';
 import { api, describeError } from '../../../api/client';
 import type { Outage, Page } from '../../../api/types';
 import { Pagination } from '../../../components/dialogs';
 import { Alert, Button } from '../../../components/ui';
+import { useAuth } from '../../../auth/AuthProvider';
 import { useLiveRefresh } from '../../../live/LiveProvider';
+import { NewTicketDialog, type TicketDraft } from '../../tickets/TicketDialogs';
+import { STATUS_BADGES, ticketRef } from '../../tickets/ticketText';
 import { formatDateTime } from '../../format';
 import { formatDuration } from '../sessions/sessionFormat';
 
@@ -22,7 +26,11 @@ export function outageLabel(o: Pick<Outage, 'kind' | 'connectorNumber'>): string
  * Each time the charger was offline, or a connector reported a fault: when, for how long, and why (spec 5.4).
  * Its Network Admins and Station Admins are alerted about the longer ones.
  */
-export function OutagesSection({ evseId }: { evseId: string }) {
+export function OutagesSection({ evseId, stationId, chargerName }: { evseId: string; stationId?: string; chargerName?: string }) {
+    const { can } = useAuth();
+    const navigate = useNavigate();
+    const [raising, setRaising] = useState<TicketDraft | null>(null);
+    const showTickets = can('ticket.read') && !!stationId;
     const [page, setPage] = useState(1);
     const [data, setData] = useState<Page<Outage> | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -48,7 +56,7 @@ export function OutagesSection({ evseId }: { evseId: string }) {
     }, [load]);
 
     const ongoing = data?.items.some((o) => !o.endedAt) ?? false;
-    useLiveRefresh((c) => c.kind === 'charger' && c.evseId === evseId, () => void load(true), {
+    useLiveRefresh((c) => (c.kind === 'charger' || c.kind === 'ticket') && c.evseId === evseId, () => void load(true), {
         fallbackMs: FALLBACK_REFRESH_MS,
         liveMs: ongoing ? ONGOING_REFRESH_MS : null,
     });
@@ -76,6 +84,7 @@ export function OutagesSection({ evseId }: { evseId: string }) {
                                 <th>Ended</th>
                                 <th className="num">Lasted</th>
                                 <th>Details</th>
+                                {showTickets && <th>Ticket</th>}
                             </tr>
                         </thead>
                         <tbody>
@@ -100,6 +109,35 @@ export function OutagesSection({ evseId }: { evseId: string }) {
                                         {o.reason ?? <span className="muted">—</span>}
                                         <div className="muted small">{o.alertedAt ? `Admins alerted ${formatDateTime(o.alertedAt)}` : 'No alert sent'}</div>
                                     </td>
+                                    {showTickets && (
+                                        <td className="nowrap">
+                                            {o.ticket ? (
+                                                <Link to={`/tickets/${o.ticket.id}`} className="cell-link">
+                                                    {ticketRef(o.ticket)} <span className={STATUS_BADGES[o.ticket.status]}>{o.ticket.status === 'closed' ? 'Closed' : 'Open'}</span>
+                                                </Link>
+                                            ) : can('ticket.manage') ? (
+                                                <Button
+                                                    variant="link"
+                                                    onClick={() =>
+                                                        setRaising({
+                                                            stationId,
+                                                            evseId,
+                                                            outageId: o.id,
+                                                            connectorNumber: o.connectorNumber,
+                                                            category: 'fault',
+                                                            priority: o.endedAt ? 'normal' : 'high',
+                                                            title: `${outageLabel(o)}${o.reason ? `: ${o.reason}` : ''}`.slice(0, 200),
+                                                            where: `${chargerName ?? 'this charger'}, ${outageLabel(o).toLowerCase()} since ${formatDateTime(o.startedAt)}`,
+                                                        })
+                                                    }
+                                                >
+                                                    Raise ticket
+                                                </Button>
+                                            ) : (
+                                                <span className="muted">—</span>
+                                            )}
+                                        </td>
+                                    )}
                                 </tr>
                             ))}
                         </tbody>
@@ -116,6 +154,7 @@ export function OutagesSection({ evseId }: { evseId: string }) {
                 )
             )}
             {data && <Pagination page={data.page} pageSize={data.pageSize} total={data.total} loading={loading} onPage={setPage} />}
+            {raising && <NewTicketDialog draft={raising} onClose={() => setRaising(null)} onCreated={(t) => navigate(`/tickets/${t.id}`)} />}
         </section>
     );
 }
