@@ -6,11 +6,11 @@ export const LIVE_CHANNEL = 'plugev_live';
 
 /** Something changed (see the LiveNotifications migration). Only ids: the portal re-reads what it shows. */
 export interface LiveChange {
-    kind: 'charger' | 'session' | 'command' | 'notification';
+    kind: 'charger' | 'session' | 'command' | 'notification' | 'ticket';
     evseId: string | null;
     stationId: string;
     networkId: string;
-    /** The session, command or notification, for those kinds. */
+    /** The session, command, notification or ticket, for those kinds. */
     id: string | null;
     /** Notifications: whose it is (only that user is told). */
     userId: string | null;
@@ -23,7 +23,7 @@ export interface LiveChange {
 export type LiveBatch = { changes: LiveChange[] } | { resync: true };
 type Listener = (batch: LiveBatch) => void;
 
-const KINDS = new Set(['charger', 'session', 'command', 'notification']);
+const KINDS = new Set(['charger', 'session', 'command', 'notification', 'ticket']);
 const UUID = /^[0-9a-f-]{36}$/i;
 
 /** Parses a notice; anything unexpected is dropped. */

@@ -22,6 +22,12 @@ export class CapturedMail {
     alerts: { to: string; items: { title: string; body: string; link: string }[] }[] = [];
     async sendChargerAlerts(to: string, _name: string, items: { title: string; body: string; link: string }[]) { this.alerts.push({ to, items }); }
 
+    /** Maintenance tickets assigned to someone. */
+    tickets: { to: string; number: number; assignedBy: string; link: string }[] = [];
+    async sendTicketAssigned(to: string, _name: string, t: { number: number; assignedBy: string; link: string }) {
+        this.tickets.push({ to, number: t.number, assignedBy: t.assignedBy, link: t.link });
+    }
+
     tokenFor(to: string, kind: 'invite' | 'reset'): string {
         const m = [...this.sent].reverse().find(x => x.to === to && x.kind === kind);
         if (!m) throw new Error(`No ${kind} mail for ${to}`);

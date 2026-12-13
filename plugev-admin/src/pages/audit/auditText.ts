@@ -37,6 +37,10 @@ export const ACTION_LABELS: Record<string, string> = {
     'connector.update': 'Edited a connector',
     'connector.status_change': 'Enabled or disabled a connector',
     'report.export': 'Exported a report',
+    'ticket.create': 'Raised a maintenance ticket',
+    'ticket.update': 'Edited a maintenance ticket',
+    'ticket.assign': 'Assigned a maintenance ticket',
+    'ticket.status_change': 'Changed a ticket\'s status',
 };
 
 export const AREAS: { value: string; label: string }[] = [
@@ -48,6 +52,7 @@ export const AREAS: { value: string; label: string }[] = [
     { value: 'evse', label: 'Chargers and commands' },
     { value: 'connector', label: 'Connectors' },
     { value: 'report', label: 'Report exports' },
+    { value: 'ticket', label: 'Maintenance tickets' },
 ];
 
 export const OUTCOMES: { value: AuditRecord['outcome']; label: string }[] = [
@@ -74,6 +79,8 @@ export function resourceLink(r: Pick<AuditRecord, 'resourceType' | 'resourceId' 
             return `/stations/chargers/${r.resourceId}`;
         case 'connector':
             return typeof r.details.evseId === 'string' ? `/stations/chargers/${r.details.evseId}` : null;
+        case 'ticket':
+            return `/tickets/${r.resourceId}`;
         default:
             return null;
     }
@@ -115,6 +122,14 @@ export function detailsSummary(r: Pick<AuditRecord, 'action' | 'details'>): stri
         if (typeof d.rows === 'number') parts.push(`${d.rows} rows${d.truncated ? ' (cut short)' : ''}`);
         return parts.join(' · ');
     }
+    if (r.action === 'ticket.create') return [d.category, typeof d.priority === 'string' ? `${d.priority} priority` : null].filter(Boolean).join(' · ');
+    if (r.action === 'ticket.assign') return d.to ? (d.from ? 'assigned to someone else' : 'assigned') : 'unassigned';
+    if (r.action === 'ticket.update' && d.changes && typeof d.changes === 'object') {
+        return Object.entries(d.changes as Record<string, { from?: unknown; to?: unknown } | true>)
+            .map(([field, c]) => (c === true ? `${field} changed` : `${field}: ${show(c.from)} → ${show(c.to)}`))
+            .join('; ');
+    }
+    if (r.action === 'ticket.status_change') return `${show(d.from)} → ${show(d.to)}`;
     if (r.action === 'evse.command' && typeof d.command === 'string') {
         parts.push(d.command.replace(/([a-z])([A-Z])/g, '$1 $2') + (typeof d.connectorNumber === 'number' ? ` · connector ${d.connectorNumber}` : ''));
     }

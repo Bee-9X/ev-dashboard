@@ -30,6 +30,8 @@ export const P = {
     USER_UPDATE_STATUS: 'user.update_status',
     ROLE_ASSIGN: 'role.assign',
     AUDIT_READ: 'audit.read',
+    TICKET_READ: 'ticket.read',
+    TICKET_MANAGE: 'ticket.manage',
 } as const;
 
 export type Permission = (typeof P)[keyof typeof P];
@@ -60,6 +62,8 @@ export const PERMISSION_DESCRIPTIONS: Record<Permission, string> = {
     'user.update_status': 'Suspend, deactivate or reactivate users',
     'role.assign': 'Assign and remove roles',
     'audit.read': 'View audit logs in scope',
+    'ticket.read': 'View maintenance tickets',
+    'ticket.manage': 'Raise, assign, update and close maintenance tickets',
 };
 
 export const ROLES = {
@@ -91,13 +95,14 @@ export const ROLE_DEFINITIONS: Record<RoleCode, {
             P.EVSE_REMOTE_START, P.EVSE_REMOTE_STOP, P.EVSE_RESET, P.EVSE_UNLOCK,
             P.TARIFF_MANAGE, P.SESSION_READ, P.TRANSACTION_READ, P.REPORT_EXPORT,
             P.USER_READ, P.USER_CREATE, P.USER_UPDATE_STATUS, P.ROLE_ASSIGN, P.AUDIT_READ,
+            P.TICKET_READ, P.TICKET_MANAGE,
         ],
     },
     STATION_ADMIN: {
         name: 'Station Admin',
         scopeType: 'station',
         description: 'Monitors assigned stations. Remote commands only when explicitly delegated.',
-        permissions: [P.STATION_READ, P.STATION_UPDATE, P.EVSE_READ, P.SESSION_READ, P.TRANSACTION_READ],
+        permissions: [P.STATION_READ, P.STATION_UPDATE, P.EVSE_READ, P.SESSION_READ, P.TRANSACTION_READ, P.TICKET_READ, P.TICKET_MANAGE],
     },
     EV_USER: {
         name: 'EV User',

@@ -70,3 +70,28 @@ export function chargerAlertsMail(to: string, fullName: string, items: AlertMail
         html: layout(one ? items[0].title : `${items.length} charger alerts`, [intro, ...lines], action, footer),
     };
 }
+
+export interface TicketMailItem {
+    number: number;
+    title: string;
+    priority: string;
+    /** Station, and charger if any. */
+    where: string;
+    assignedBy: string;
+    link: string;
+}
+
+/** A maintenance ticket was assigned to the recipient (FR SUP 002). */
+export function ticketAssignedMail(to: string, fullName: string, t: TicketMailItem): MailMessage {
+    const subject = `PLUG EV: ticket T-${t.number} assigned to you`;
+    const intro = `Hello ${fullName},`;
+    const body = `${t.assignedBy} assigned you maintenance ticket T-${t.number}: ${t.title}.`;
+    const details = `Where: ${t.where}. Priority: ${t.priority}.`;
+    const footer = 'You get this email because a maintenance ticket was assigned to you in the PLUG EV portal.';
+    return {
+        to,
+        subject,
+        text: [intro, '', body, details, '', t.link, '', footer].join('\n'),
+        html: layout(`Ticket T-${t.number} assigned to you`, [intro, body, details], { label: 'Open the ticket', url: t.link }, footer),
+    };
+}

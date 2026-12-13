@@ -14,11 +14,11 @@ export type LiveStatus = 'connecting' | 'live' | 'offline';
 
 export interface LiveChange {
     /** notification: one of my own notifications (the server sends those only to their user). */
-    kind: 'charger' | 'session' | 'command' | 'notification';
+    kind: 'charger' | 'session' | 'command' | 'notification' | 'ticket';
     evseId: string | null;
     stationId: string;
     networkId: string;
-    /** The session, command or notification, for those kinds. */
+    /** The session, command, notification or ticket, for those kinds. */
     id: string | null;
 }
 

@@ -14,6 +14,7 @@ import { SessionsSection } from '../sessions/SessionsTable';
 import { ChargerDialog, ConnectorDialog } from './ChargerDialogs';
 import { ChargerSecuritySection } from './ChargerSecurity';
 import { OutagesSection } from './Outages';
+import { ChargerTicketsSection } from '../../tickets/ChargerTickets';
 import { ConfigurationSection, ConnectorCommands, RemoteControlSection, useCommands } from './RemoteControl';
 import { useLiveRefresh } from '../../../live/LiveProvider';
 
@@ -246,7 +247,11 @@ export function ChargerDetailPage() {
                         />
                     )}
 
-                    <OutagesSection evseId={evse.id} />
+                    <OutagesSection evseId={evse.id} stationId={evse.stationId} chargerName={evseTitle(evse)} />
+
+                    {can('ticket.read') && (
+                        <ChargerTicketsSection evseId={evse.id} stationId={evse.stationId} where={`${evseTitle(evse)}${station ? ` at ${station.name}` : ''}`} />
+                    )}
 
                     {canEdit && <ConfigurationSection evse={evse} commands={commands.commands} issue={commands.issue} />}
 

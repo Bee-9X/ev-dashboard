@@ -22,6 +22,8 @@ export interface OutageView {
     reason: string | null;
     /** When the admins were told; null if it ended before an alert was due. */
     alertedAt: Date | null;
+    /** The latest maintenance ticket raised for this outage. */
+    ticket: { id: string; number: number; status: string } | null;
 }
 
 export interface NotificationView {
@@ -39,6 +41,7 @@ export type NotificationPage = Page<NotificationView> & { unread: number };
 interface OutageRow {
     id: string; kind: 'offline' | 'fault'; connector_number: number | null; started_at: Date; ended_at: Date | null;
     resolution: 'recovered' | 'stopped' | null; reason: string | null; alerted_at: Date | null; duration_sec: string;
+    ticket: { id: string; number: number; status: string } | null;
 }
 
 interface NotificationRow { id: string; kind: AlertKind; title: string; body: string; evse_id: string; created_at: Date; read_at: Date | null }
@@ -52,9 +55,11 @@ export class OutagesService {
         if (!evse || !ctx.canOnStation(P.EVSE_READ, evse.station_id, evse.network_id)) throw Errors.notFound('Charger');
         const [rows, [{ total }]] = await Promise.all([
             this.db.query(
-                `SELECT id, kind, connector_number, started_at, ended_at, resolution, reason, alerted_at,
-                        floor(extract(epoch FROM COALESCE(ended_at, now()) - started_at)) AS duration_sec
-                 FROM charger_outages WHERE evse_id = $1
+                `SELECT o.id, o.kind, o.connector_number, o.started_at, o.ended_at, o.resolution, o.reason, o.alerted_at,
+                        floor(extract(epoch FROM COALESCE(o.ended_at, now()) - o.started_at)) AS duration_sec,
+                        (SELECT json_build_object('id', t.id, 'number', t.number, 'status', t.status) FROM maintenance_tickets t
+                         WHERE t.outage_id = o.id ORDER BY t.created_at DESC LIMIT 1) AS ticket
+                 FROM charger_outages o WHERE o.evse_id = $1
                  ORDER BY (ended_at IS NULL) DESC, started_at DESC
                  LIMIT $2 OFFSET $3`,
                 [evseId, q.pageSize, (q.page - 1) * q.pageSize],
@@ -64,6 +69,7 @@ export class OutagesService {
         return toPage(rows.map(r => ({
             id: r.id, kind: r.kind, connectorNumber: r.connector_number, startedAt: r.started_at, endedAt: r.ended_at,
             durationSec: Math.max(0, Number(r.duration_sec)), resolution: r.resolution, reason: r.reason, alertedAt: r.alerted_at,
+            ticket: r.ticket,
         })), total, q);
     }
 

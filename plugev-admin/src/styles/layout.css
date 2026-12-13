@@ -317,3 +317,15 @@
 .report-presets .chip[aria-pressed='true'] { background: var(--primary); color: #fff; }
 .report-table tfoot td { font-weight: 600; color: #fff; border-top: 2px solid rgba(255, 255, 255, 0.18); }
 .report-note { margin-top: 12px; }
+
+/* Maintenance tickets */
+.tab-count { margin-left: 8px; padding: 1px 8px; font-size: 0.75rem; border-radius: 999px; background: rgba(255, 255, 255, 0.1); color: var(--text-soft); }
+.ticket-ref { font-family: var(--mono); font-weight: 600; color: var(--text-soft); margin-right: 4px; }
+.ticket-description { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 14px; }
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.timeline li { padding: 10px 14px; border-left: 2px solid rgba(255, 255, 255, 0.14); }
+.timeline li.timeline-comment { border-left-color: var(--primary); background: rgba(255, 255, 255, 0.04); border-radius: 0 6px 6px 0; }
+.timeline li .ticket-description { margin: 6px 0 0; }
+.timeline-form { margin-top: 18px; display: grid; gap: 8px; justify-items: start; }
+.timeline-form .field { width: 100%; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 16px; }

@@ -16,7 +16,7 @@ export const MAX_STREAMS_PER_USER = 8;
 /** Whether the user may see this change: the same permissions as the endpoints that show it. */
 export function maySee(ctx: AccessContext, c: LiveChange): boolean {
     if (c.kind === 'notification') return c.userId === ctx.userId;
-    const permission = c.kind === 'session' ? P.SESSION_READ : P.EVSE_READ;
+    const permission = c.kind === 'session' ? P.SESSION_READ : c.kind === 'ticket' ? P.TICKET_READ : P.EVSE_READ;
     return ctx.canOnStation(permission, c.stationId, c.networkId);
 }
 
@@ -39,7 +39,7 @@ export class LiveController {
     @ApiOperation({
         summary: 'Stream of changes (text/event-stream)',
         description:
-            'Events: `ready` (once), `change` with {kind: charger | session | command | notification, evseId, stationId, networkId, id}, ' +
+            'Events: `ready` (once), `change` with {kind: charger | session | command | notification | ticket, evseId, stationId, networkId, id}, ' +
             '`resync` (changes may have been missed: re-read everything) and `expired` (the access token ran out: reconnect).',
     })
     @ApiOkResponse({ description: 'An event stream', content: { 'text/event-stream': {} } })

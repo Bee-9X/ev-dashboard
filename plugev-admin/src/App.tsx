@@ -18,6 +18,8 @@ import { UserDetailPage } from './pages/users/UserDetailPage';
 import { UsersPage } from './pages/users/UsersPage';
 import { AuditPage } from './pages/audit/AuditPage';
 import { ReportsPage } from './pages/reports/ReportsPage';
+import { TicketDetailPage } from './pages/tickets/TicketDetailPage';
+import { TicketsPage } from './pages/tickets/TicketsPage';
 
 function SessionGate({ children }: { children: ReactNode }) {
     const { status, retry } = useAuth();
@@ -98,6 +100,8 @@ export function App() {
                 <Route path="profile" element={<ProfilePage />} />
                 <Route path="users" element={<RequirePermission permission="user.read"><UsersPage /></RequirePermission>} />
                 <Route path="reports" element={<ReportsPage />} />
+                <Route path="tickets" element={<RequirePermission permission="ticket.read"><TicketsPage /></RequirePermission>} />
+                <Route path="tickets/:ticketId" element={<RequirePermission permission="ticket.read"><TicketDetailPage /></RequirePermission>} />
                 <Route path="audit" element={<RequirePermission permission="audit.read"><AuditPage /></RequirePermission>} />
                 <Route path="users/:userId" element={<RequirePermission permission="user.read"><UserDetailPage /></RequirePermission>} />
                 <Route path="stations" element={<RequirePermission permission="station.read"><StationsPage /></RequirePermission>} />
