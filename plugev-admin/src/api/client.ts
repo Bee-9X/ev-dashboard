@@ -1,6 +1,6 @@
 import { session } from './session';
 import type {
-    ApiErrorBody, AuditQuery, AuditRecord, ChargerCommand, Dashboard, ChargerConfiguration, ChargerSecurity, ChargingSession, ChargingSessionDetail, ConnectorInput, EnrolledSignIn, EquipmentStatus, Evse, EvseInput, LoginResult, NotificationPage, Outage, Me, MfaSetup, MfaStatus, Network,
+    ApiErrorBody, AuditQuery, AuditRecord, Report, ReportKind, ReportQuery, ChargerCommand, Dashboard, ChargerConfiguration, ChargerSecurity, ChargingSession, ChargingSessionDetail, ConnectorInput, EnrolledSignIn, EquipmentStatus, Evse, EvseInput, LoginResult, NotificationPage, Outage, Me, MfaSetup, MfaStatus, Network,
     NetworkStatus, Page, RoleTarget, SessionQuery, SignedIn, Station, StationDetails, StationStatus, TokenResponse, UserStatus, UserSummary,
 } from './types';
 
@@ -101,14 +101,23 @@ export function refreshAccessToken(): Promise<string | null> {
     return inflight;
 }
 
-export async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
-    if (opts.auth === false) return parse<T>(await send(path, opts, null));
+export function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+    return authed(path, opts, parse<T>);
+}
+
+/** A file from the server (e.g. a CSV export), with its access token. */
+export function download(path: string): Promise<Blob> {
+    return authed(path, {}, async (res) => (res.ok ? res.blob() : parse<Blob>(res)));
+}
+
+async function authed<T>(path: string, opts: RequestOptions, read: (res: Response) => Promise<T>): Promise<T> {
+    if (opts.auth === false) return read(await send(path, opts, null));
 
     let token = session.getAccessToken() ?? (await refreshAccessToken());
     if (!token) throw new ApiError(401, 'UNAUTHENTICATED', 'Your session has ended. Please sign in again.');
 
     try {
-        return await parse<T>(await send(path, opts, token));
+        return await read(await send(path, opts, token));
     } catch (err) {
         // Only a rejected access token is retried. Other 401s (e.g. INVALID_MFA_CODE) are answers,
         // and resending them would count as a second failed attempt.
@@ -116,7 +125,7 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
     }
     token = await refreshAccessToken();
     if (!token) throw new ApiError(401, 'UNAUTHENTICATED', 'Your session has ended. Please sign in again.');
-    return parse<T>(await send(path, opts, token));
+    return read(await send(path, opts, token));
 }
 
 const TOKEN_ERRORS = new Set(['TOKEN_INVALID', 'UNAUTHENTICATED']);
@@ -218,6 +227,11 @@ export const api = {
 
     /** Who did what, newest first; Network Admins get their own networks' records. */
     auditLogs: (q: AuditQuery) => request<Page<AuditRecord>>(`/audit-logs${query(q)}`),
+
+    /** A report as a table, within my scope (up to 500 rows on screen). */
+    report: (kind: ReportKind, q: ReportQuery) => request<Report>(`/reports/${kind}${query(q)}`),
+    /** The same report as a CSV file (needs report.export); the server records the export. */
+    exportReport: (kind: ReportKind, q: ReportQuery) => download(`/reports/${kind}/export${query(q)}`),
 
     /** The operations overview on the home page, within my scope. */
     dashboard: () => request<Dashboard>('/dashboard'),

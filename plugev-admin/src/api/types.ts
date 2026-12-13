@@ -498,3 +498,38 @@ export type AuditQuery = {
     from?: string;
     to?: string;
 };
+
+export type ReportKind = 'sessions' | 'energy' | 'uptime';
+export type EnergyGroup = 'station' | 'charger' | 'day';
+
+/** How a report column's values are given; they are already in the unit shown. */
+export type ReportColumnType = 'text' | 'number' | 'kwh' | 'minutes' | 'hours' | 'percent' | 'localtime' | 'date';
+export interface ReportColumn {
+    key: string;
+    label: string;
+    type: ReportColumnType;
+}
+export type ReportRow = Record<string, string | number | null>;
+
+/** A report as a table (GET /reports/:kind); the CSV export has the same columns. */
+export interface Report {
+    kind: ReportKind;
+    from: string;
+    to: string;
+    groupBy: EnergyGroup | null;
+    columns: ReportColumn[];
+    rows: ReportRow[];
+    totals: ReportRow | null;
+    totalRows: number;
+    truncated: boolean;
+}
+
+export type ReportQuery = {
+    from: string;
+    to: string;
+    networkId?: string;
+    stationId?: string;
+    evseId?: string;
+    status?: string;
+    groupBy?: EnergyGroup;
+};

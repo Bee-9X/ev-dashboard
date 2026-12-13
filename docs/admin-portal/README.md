@@ -13,12 +13,41 @@ stay in Phase 5: they only matter once drivers pay.
 |---|---|---|
 | 1 | **Suspension stops charging** (FR NET 005): a suspended or archived network, or an inactive station, takes no new charging sessions; running ones finish | ✅ (PR #14) |
 | 2 | **Operations dashboard** (FR MON 001, §13.1): connectors by status, active sessions, energy today and this month, open outages, chargers needing attention, and the **map of Sri Lanka** with the stations, as in the old portal; live, within each role's scope | ✅ (PR #15) |
-| 3 | **Audit log page** (§3.2, §11.3): who did what, when, with what outcome; filters by person, action and date | ✅ (branch `admin-3-audit-log`) |
-| 4 | **Reports with CSV export** (FR REP 001–004, AC 10): sessions, energy per station or charger, uptime and outages (fault frequency, time to repair); each export audited | |
+| 3 | **Audit log page** (§3.2, §11.3): who did what, when, with what outcome; filters by person, action and date | ✅ (PR #16) |
+| 4 | **Reports with CSV export** (FR REP 001–004, AC 10): sessions, energy per station or charger, uptime and outages (fault frequency, time to repair); each export audited | ✅ (branch `admin-4-reports`) |
 | 5 | **Maintenance tickets** (FR SUP 002), optional: raise, assign and close fault and repair records per charger | |
 
 Going live on a server (hosting, HTTPS and `wss://`, a real mail provider, backups with a restore test, AC 12) is a
 separate decision.
+
+## Step 4 in detail: reports with CSV export
+
+*Reports* in the menu (`/reports`), for everyone who may see charging sessions. Each report covers a period: *Today*,
+*Last 7 days*, *This month*, *Last month*, or any days (up to 400), and can be narrowed to a network or a station.
+
+| Report | One row per | Columns |
+|---|---|---|
+| **Energy** | station, charger or day (the station's local date) | sessions, energy (kWh), charging time, average energy and duration per session; stations and chargers without sessions are listed with 0 |
+| **Sessions** | charging session (filter by status) | start and stop in the station's time zone, network, station, charger, connector, card / ID tag, status, stop reason, duration, energy |
+| **Uptime & outages** | charger | online (%), times offline and offline time, faults and fault time, mean time to repair, longest outage, outages open now |
+
+- **Totals:** every report ends with a *Total* row; uptime's total online share is weighted by each charger's period.
+- **Scope (AC 10):** a Super Admin sees the platform, a Network Admin their networks, a Station Admin their stations
+  (FR REP 001–003). Sessions and energy need `session.read`; uptime needs `evse.read`.
+- **CSV export:** *Export CSV* downloads the report as it is filtered, with all rows (up to 100,000; the screen shows
+  500). Only roles with `report.export` have it: Super and Network Admins, not Station Admins. The file is UTF-8 with
+  a byte-order mark so Excel reads it, and text cells starting with `=`, `+`, `-` or `@` get a leading `'` so a
+  spreadsheet does not run them as formulas. Each export is recorded in the audit log (*Exported a report*, with the
+  period and the number of rows), against the network exported.
+- **How the figures are counted:**
+  - A session belongs to the period it started in. Energy counts finished sessions; one still charging is counted
+    without its energy.
+  - Online (%) is the share of the period the charger was not in an offline outage, counted from when the charger was
+    registered and up to now. A charger that never connected has no figure.
+  - Mean time to repair is the average length of the outages (offline or fault) that ended; outages are recorded from
+    Phase 3 on, so earlier periods show none.
+- **Not included:** XLSX and PDF files (FR REP 004 lists them; CSV opens in Excel), scheduled or emailed reports, and
+  revenue, which comes with tariffs and payments in Phase 5 (FR REP 005).
 
 ## Step 3 in detail: the audit log
 
@@ -40,7 +69,7 @@ Station Admins do not have it.
   `area`, `actor`, `stationId`, `from` and `to`. The earlier fields and filters are unchanged.
 - **Records cannot be changed or deleted** from the portal or the API (spec 3.2).
 - **Not covered:** sign-in events (each sign-in, failure and sign-out, FR AUTH 005) are recorded separately and not
-  shown yet; exporting the log comes with reports (step 4).
+  shown yet, and the log itself has no CSV export (step 4 exports reports, not the audit log).
 
 ## Step 2 in detail: the dashboard and the map
 

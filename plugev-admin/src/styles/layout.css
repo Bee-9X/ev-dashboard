@@ -308,3 +308,12 @@
 .audit-more summary { color: var(--link); cursor: pointer; width: max-content; }
 .audit-more .details { margin-top: 8px; }
 .audit-json { margin: 0; max-width: 520px; max-height: 240px; overflow: auto; font-family: var(--mono); font-size: 0.8rem; white-space: pre-wrap; color: var(--text-soft); }
+/* Reports */
+.report-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.report-head .widget-title { margin-bottom: 0; }
+.report-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.report-presets .chip { border: 1px solid transparent; cursor: pointer; font: inherit; font-size: 0.85rem; padding: 5px 12px; }
+.report-presets .chip:hover { background: rgba(255, 255, 255, 0.14); }
+.report-presets .chip[aria-pressed='true'] { background: var(--primary); color: #fff; }
+.report-table tfoot td { font-weight: 600; color: #fff; border-top: 2px solid rgba(255, 255, 255, 0.18); }
+.report-note { margin-top: 12px; }
