@@ -1,6 +1,6 @@
 import { session } from './session';
 import type {
-    ApiErrorBody, ChargerCommand, Dashboard, ChargerConfiguration, ChargerSecurity, ChargingSession, ChargingSessionDetail, ConnectorInput, EnrolledSignIn, EquipmentStatus, Evse, EvseInput, LoginResult, NotificationPage, Outage, Me, MfaSetup, MfaStatus, Network,
+    ApiErrorBody, AuditQuery, AuditRecord, ChargerCommand, Dashboard, ChargerConfiguration, ChargerSecurity, ChargingSession, ChargingSessionDetail, ConnectorInput, EnrolledSignIn, EquipmentStatus, Evse, EvseInput, LoginResult, NotificationPage, Outage, Me, MfaSetup, MfaStatus, Network,
     NetworkStatus, Page, RoleTarget, SessionQuery, SignedIn, Station, StationDetails, StationStatus, TokenResponse, UserStatus, UserSummary,
 } from './types';
 
@@ -215,6 +215,9 @@ export const api = {
     commandsPage: (evseId: string, q: { page?: number; pageSize?: number }) =>
         request<Page<ChargerCommand>>(`/evses/${encodeURIComponent(evseId)}/commands${query(q)}`),
     configuration: (evseId: string) => request<ChargerConfiguration>(`/evses/${encodeURIComponent(evseId)}/configuration`),
+
+    /** Who did what, newest first; Network Admins get their own networks' records. */
+    auditLogs: (q: AuditQuery) => request<Page<AuditRecord>>(`/audit-logs${query(q)}`),
 
     /** The operations overview on the home page, within my scope. */
     dashboard: () => request<Dashboard>('/dashboard'),

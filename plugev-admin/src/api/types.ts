@@ -465,3 +465,36 @@ export interface Dashboard {
     attentionTotal: number;
     stationsOnMap: MapStation[];
 }
+
+/** One audit record (spec 3.2, 11.3), with names for the ids in it. */
+export interface AuditRecord {
+    id: string;
+    occurredAt: string;
+    actorUserId: string | null;
+    actorRoles: string[];
+    /** null for the system, e.g. a lockout after failed sign-ins. */
+    actor: { fullName: string; email: string } | null;
+    networkId: string | null;
+    networkName: string | null;
+    stationId: string | null;
+    stationName: string | null;
+    action: string;
+    resourceType: string;
+    resourceId: string | null;
+    /** The resource's current name; null if it no longer exists. */
+    resourceName: string | null;
+    outcome: 'success' | 'denied' | 'failure';
+    correlationId: string | null;
+    ip: string | null;
+    details: Record<string, unknown>;
+}
+
+export type AuditQuery = {
+    page?: number;
+    pageSize?: number;
+    area?: string;
+    actor?: string;
+    outcome?: string;
+    from?: string;
+    to?: string;
+};

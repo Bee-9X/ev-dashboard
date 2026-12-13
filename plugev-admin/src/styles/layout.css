@@ -298,3 +298,13 @@
 .map-station-meta { display: block; font-size: 0.82rem; color: var(--text-muted); }
 @media (max-width: 560px) { .stations-map { grid-template-columns: 1fr; } .map-figure svg { max-height: 420px; } }
 @media (prefers-reduced-motion: reduce) { .map-district, .map-station, .map-stations li { transition: none; } }
+
+/* ---------- audit log ---------- */
+
+.toolbar .date-field { flex: 0 0 170px; }
+.audit-actor { font-weight: 600; color: #fff; }
+.audit-summary { max-width: 520px; overflow-wrap: anywhere; }
+.audit-more { margin-top: 4px; font-size: 0.85rem; }
+.audit-more summary { color: var(--link); cursor: pointer; width: max-content; }
+.audit-more .details { margin-top: 8px; }
+.audit-json { margin: 0; max-width: 520px; max-height: 240px; overflow: auto; font-family: var(--mono); font-size: 0.8rem; white-space: pre-wrap; color: var(--text-soft); }
