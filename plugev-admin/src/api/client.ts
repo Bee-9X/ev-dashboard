@@ -1,6 +1,6 @@
 import { session } from './session';
 import type {
-    ApiErrorBody, ChargerCommand, ChargerConfiguration, ChargerSecurity, ChargingSession, ChargingSessionDetail, ConnectorInput, EnrolledSignIn, EquipmentStatus, Evse, EvseInput, LoginResult, NotificationPage, Outage, Me, MfaSetup, MfaStatus, Network,
+    ApiErrorBody, ChargerCommand, Dashboard, ChargerConfiguration, ChargerSecurity, ChargingSession, ChargingSessionDetail, ConnectorInput, EnrolledSignIn, EquipmentStatus, Evse, EvseInput, LoginResult, NotificationPage, Outage, Me, MfaSetup, MfaStatus, Network,
     NetworkStatus, Page, RoleTarget, SessionQuery, SignedIn, Station, StationDetails, StationStatus, TokenResponse, UserStatus, UserSummary,
 } from './types';
 
@@ -215,6 +215,9 @@ export const api = {
     commandsPage: (evseId: string, q: { page?: number; pageSize?: number }) =>
         request<Page<ChargerCommand>>(`/evses/${encodeURIComponent(evseId)}/commands${query(q)}`),
     configuration: (evseId: string) => request<ChargerConfiguration>(`/evses/${encodeURIComponent(evseId)}/configuration`),
+
+    /** The operations overview on the home page, within my scope. */
+    dashboard: () => request<Dashboard>('/dashboard'),
 
     outagesPage: (evseId: string, q: { page?: number; pageSize?: number }) =>
         request<Page<Outage>>(`/evses/${encodeURIComponent(evseId)}/outages${query(q)}`),
