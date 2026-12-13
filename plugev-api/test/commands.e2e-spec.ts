@@ -249,6 +249,10 @@ describe('Remote commands', () => {
             expect((await api(root).post(`/evses/${simId}/commands/remote-start`, {}).expect(409)).body.error.code).toBe('NETWORK_NOT_ACTIVE');
             await api(root).patch(`/networks/${netA}`, { status: 'active' }).expect(200);
 
+            await api(root).patch(`/stations/${stA1}`, { status: 'inactive' }).expect(200);
+            expect((await api(root).post(`/evses/${simId}/commands/remote-start`, {}).expect(409)).body.error.code).toBe('STATION_NOT_ACTIVE');
+            await api(root).patch(`/stations/${stA1}`, { status: 'active' }).expect(200);
+
             await api(adminA).post(`/evses/${simId}/commands/unlock`, { connectorNumber: 3 }).expect(400);
             await api(adminA).post(`/evses/${simId}/commands/reset`, { type: 'Gentle' }).expect(400);
             await api(adminA).post(`/evses/${simId}/commands/remote-start`, { idTag: 'has space' }).expect(400);

@@ -109,6 +109,9 @@ export function StationDetailPage() {
                     </div>
 
                     {notice && <Alert kind="success">{notice}</Alert>}
+                    {station.status === 'inactive' && (
+                        <Alert kind="warning">This station is marked inactive. Its chargers start no new charging sessions.</Alert>
+                    )}
 
                     <div className="grid">
                         <section className="widget" aria-labelledby="station-info">
@@ -178,7 +181,7 @@ export function StationDetailPage() {
                                 </p>
                                 <p className="muted">
                                     <strong>Status:</strong>{' '}
-                                    {deactivating ? 'in service.' : 'out of service; its Station Admins have no access.'}
+                                    {deactivating ? 'in service.' : 'out of service; no new charging sessions, and its Station Admins have no access.'}
                                 </p>
                                 <div className="row">
                                     <Button
@@ -269,8 +272,8 @@ export function StationDetailPage() {
                             title={`${deactivating ? 'Mark inactive' : 'Mark active'}: ${station.name}`}
                             explain={
                                 deactivating
-                                    ? 'Use this while the station is closed or out of service. Its Station Admins lose access until it is active again.'
-                                    : 'The station is back in service and its Station Admins get their access back.'
+                                    ? 'Use this while the station is closed or out of service. Its chargers start no new charging sessions (sessions already running finish normally), and its Station Admins lose access until it is active again.'
+                                    : 'The station is back in service: its chargers take charging sessions again, and its Station Admins get their access back.'
                             }
                             confirm={deactivating ? 'Mark inactive' : 'Mark active'}
                             danger={deactivating}

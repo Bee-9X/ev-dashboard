@@ -12,7 +12,7 @@ Phase 1 foundation of the platform described in the technical specification:
 Networks and stations are minimal: a network has a name, currency, time zone and status; a station has a name and status,
 and the networks list includes each network's station count. Station details, EVSEs and connectors are Phase 2.
 
-- A suspended or archived network, or an inactive station, takes away the access of the admins scoped to it.
+- A suspended or archived network, or an inactive station, takes away the access of the admins scoped to it. Its chargers also start no new charging sessions (FR NET 005); sessions already running finish.
 - So only Network Admins and Super Admins change a station's status (`PATCH /stations/:id`); a Station Admin can rename theirs.
 
 Stations also hold their address, GPS location, phone, local time zone, opening hours, amenities and whether the app
