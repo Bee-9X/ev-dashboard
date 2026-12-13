@@ -129,11 +129,12 @@ export class ChargingHandlers {
 
     /**
      * Until EV user accounts exist (Phase 4), every idTag may charge unless OCPP_ID_TAG_ALLOWLIST lists the allowed
-     * ones. A disabled charger or connector blocks charging (FR EVSE 006).
+     * ones. A disabled charger or connector blocks charging (FR EVSE 006), and so does a suspended or archived network
+     * or an inactive station (FR NET 005). Sessions already running are not cut off: only new starts are refused.
      */
     private idTagStatus(c: Charger, idTag: string | undefined, connectorNumber?: number): IdTagStatus {
         if (!idTag) return 'Invalid';
-        if (c.status === 'disabled') return 'Blocked';
+        if (c.status === 'disabled' || !c.inService) return 'Blocked';
         if (connectorNumber !== undefined && c.connectors[connectorNumber] === 'disabled') return 'Blocked';
         // the tag the portal starts sessions with
         if (idTag === this.config.ocpp.remoteIdTag) return 'Accepted';

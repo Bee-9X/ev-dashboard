@@ -200,11 +200,14 @@ describe('Chargers stations', () => {
         expect((await screen.findAllByRole('link', { name: /Plug EV Colombo/ })).length).toBeGreaterThan(0);
         await user.click(await screen.findByRole('button', { name: /Mark inactive/ }));
         expect(within(screen.getByRole('dialog')).getByText(/lose access/)).toBeInTheDocument();
+        expect(within(screen.getByRole('dialog')).getByText(/start no new charging sessions/)).toBeInTheDocument();
         await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Mark inactive' }));
         expect(await screen.findByText('Station marked inactive.')).toBeInTheDocument();
+        expect(screen.getByText(/This station is marked inactive/)).toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: /Mark active/ }));
         await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Mark active' }));
         expect(await screen.findByText('Station marked active.')).toBeInTheDocument();
+        expect(screen.queryByText(/This station is marked inactive/)).not.toBeInTheDocument();
     });
 
     it('shows the Stations menu item only with station access', async () => {

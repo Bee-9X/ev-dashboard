@@ -13,6 +13,7 @@ describe('Charging module: chargers connect to the platform directly', () => {
     let root: Session;
     let base: string;
     let soapId: string, jsonId: string;
+    let net: string, st: string;
 
     const CS15 = 'urn://Ocpp/Cs/2012/06/';
     const CP_URL = 'http://192.0.2.10:8080/';
@@ -57,8 +58,8 @@ describe('Charging module: chargers connect to the platform directly', () => {
         await seedSuperAdmin(t.db);
         root = await login(t, 'root@plugev.test');
         const post = (path: string, body: object) => t.http.post(`/api/v1${path}`).set(bearer(root)).send(body).expect(201);
-        const net = (await post('/networks', { name: 'Net' })).body.id;
-        const st = (await post('/stations', { networkId: net, name: 'SETEC' })).body.id;
+        net = (await post('/networks', { name: 'Net' })).body.id;
+        st = (await post('/stations', { networkId: net, name: 'SETEC' })).body.id;
         soapId = (await post('/evses', {
             stationId: st, protocol: 'OCPP_1_5_S', protocolIdentity: 'CB-15', vendor: 'Setec', model: 'S1',
             connectors: [{ connectorNumber: 1, connectorType: 'CHADEMO', maxPowerKw: 50 }, { connectorNumber: 2, connectorType: 'CCS2', maxPowerKw: 50 }],
@@ -145,6 +146,34 @@ describe('Charging module: chargers connect to the platform directly', () => {
             const auth = await soap('CB-15', 'Authorize', '<cs:idTag>RFID1</cs:idTag>');
             expect((auth.parsed.payload.idTagInfo as { status: string }).status).toBe('Blocked');
             await t.http.patch(`/api/v1/evses/${soapId}`).set(bearer(root)).send({ status: 'active' }).expect(200);
+        });
+
+        it('takes no new sessions while the network is suspended or the station inactive, but lets running ones finish (FR NET 005)', async () => {
+            const tag = (r: Awaited<ReturnType<typeof soap>>) => (r.parsed.payload.idTagInfo as { status: string }).status;
+            const start = (connector: number, at: string) => soap('CB-15', 'StartTransaction',
+                `<cs:connectorId>${connector}</cs:connectorId><cs:idTag>RFID9</cs:idTag><cs:timestamp>${at}</cs:timestamp><cs:meterStart>0</cs:meterStart>`);
+            const running = await start(1, '2026-11-21T08:00:00Z');
+            expect(tag(running)).toBe('Accepted');
+            const txId = running.parsed.payload.transactionId as number;
+
+            await t.http.patch(`/api/v1/networks/${net}`).set(bearer(root)).send({ status: 'suspended' }).expect(200);
+            expect(tag(await soap('CB-15', 'Authorize', '<cs:idTag>RFID9</cs:idTag>'))).toBe('Blocked');
+            expect(tag(await start(2, '2026-11-21T08:05:00Z'))).toBe('Blocked');
+            // the charger stays connected and its status keeps coming in
+            expect((await soap('CB-15', 'Heartbeat', '')).status).toBe(200);
+            // the session that was already charging is recorded to the end
+            await soap('CB-15', 'StopTransaction',
+                `<cs:transactionId>${txId}</cs:transactionId><cs:timestamp>2026-11-21T08:30:00Z</cs:timestamp><cs:meterStop>4000</cs:meterStop>`);
+            const [done] = await db<{ status: string; meter_stop_wh: string }>(
+                'SELECT status, meter_stop_wh FROM charging_sessions WHERE evse_id = $1 AND ocpp_transaction_id = $2', [soapId, txId]);
+            expect(done.status).toBe('completed');
+            expect(Number(done.meter_stop_wh)).toBe(4000);
+            await t.http.patch(`/api/v1/networks/${net}`).set(bearer(root)).send({ status: 'active' }).expect(200);
+
+            await t.http.patch(`/api/v1/stations/${st}`).set(bearer(root)).send({ status: 'inactive' }).expect(200);
+            expect(tag(await soap('CB-15', 'Authorize', '<cs:idTag>RFID9</cs:idTag>'))).toBe('Blocked');
+            await t.http.patch(`/api/v1/stations/${st}`).set(bearer(root)).send({ status: 'active' }).expect(200);
+            expect(tag(await soap('CB-15', 'Authorize', '<cs:idTag>RFID9</cs:idTag>'))).toBe('Accepted');
         });
 
         it('rejects chargers that are not registered, and logs what they sent', async () => {

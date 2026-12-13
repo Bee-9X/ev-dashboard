@@ -10,7 +10,7 @@ import { Errors } from '../common/errors';
 import { Page, PageQueryDto, toPage } from '../common/pagination';
 import { currentRequest, runOutsideRequest } from '../common/request-context';
 import { APP_CONFIG, AppConfig } from '../config/config';
-import { ConnectorEntity, EvseEntity, NetworkEntity } from '../database/entities';
+import { ConnectorEntity, EvseEntity, NetworkEntity, StationEntity } from '../database/entities';
 import {
     AvailabilityDto, ChangeConfigurationDto, ConnectorCommandDto, GetConfigurationDto, RemoteStartDto, ResetDto, TriggerMessageDto,
 } from './commands.dto';
@@ -83,6 +83,8 @@ export class CommandsService {
         const network = await this.db.getRepository(NetworkEntity).findOneByOrFail({ id: evse.networkId });
         // a suspended network takes no new sessions (FR NET 005)
         if (network.status !== 'active') throw Errors.conflict('The network is not active, so no new sessions can start', 'NETWORK_NOT_ACTIVE');
+        const station = await this.db.getRepository(StationEntity).findOneByOrFail({ id: evse.stationId });
+        if (station.status !== 'active') throw Errors.conflict('The station is marked inactive, so no new sessions can start', 'STATION_NOT_ACTIVE');
         if (evse.status === 'disabled') throw Errors.conflict('The charger is disabled in the portal; enable it first', 'CHARGER_DISABLED');
         if (dto.connectorNumber !== undefined) {
             const connector = this.connector(connectors, dto.connectorNumber);

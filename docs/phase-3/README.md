@@ -29,7 +29,7 @@ admin portal :3000 ─────────────▶ API :4000 ──�
 | 4 | **Retire the Phase 0 stack**: `plugev-server`, the old portal with its charger console, and MongoDB (and the Atlas account) | ✅ (PR #10); closing the Atlas account is the product owner's step |
 | 5 | **Charger security** (E3.2): a password per charger (OCPP-J, HTTP Basic), allowed addresses (SOAP), refusals shown in the portal | ✅ (PR #11) |
 | 6 | **Live updates** (E3.7): changes pushed to the portal instead of re-reading | ✅ (PR #12) |
-| 7 | **Alerts and outages** (E3.4): admins told when a charger goes offline or reports a fault; outages recorded | ✅ (branch `phase-3-alerts-outages`) |
+| 7 | **Alerts and outages** (E3.4): admins told when a charger goes offline or reports a fault; outages recorded | ✅ (PR #13) |
 
 ## Step 3 in detail: remote commands
 

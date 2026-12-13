@@ -16,6 +16,8 @@ Epics per spec phase. Requirement IDs refer to spec §4; acceptance criteria (AC
 ## Phase 2 – Administration portal
 Plan and progress: [../phase-2/README.md](../phase-2/README.md)
 
+Finishing the admin portal (after Phase 3; the customer app is parked): [../admin-portal/README.md](../admin-portal/README.md)
+
 | Epic | Scope | Spec refs |
 |---|---|---|
 | E2.1 Portal shell | New React+TS app, role-aware navigation, login/MFA screens | ADR-005 |
@@ -53,6 +55,29 @@ Plan and progress: [../phase-2/README.md](../phase-2/README.md)
 | E5.3 PSP integration | Payment intents, signed idempotent webhooks, refunds with reason | FR PAY 001–007, AC 08 |
 | E5.4 Reports | Scoped reports, async exports (CSV/XLSX/PDF), financial reconciliation | FR REP 001–005, §13.3, AC 10 |
 | E5.5 Notifications and tickets | Templates, channels, maintenance tickets | FR NOT 001–003, FR SUP 002 |
+| E5.6 Promotions (parked) | Client request, not in the spec: discounts "like Uber" when a driver scans a QR code. Needs driver accounts (E4.1) and tariffs (E5.1) first. Details and open questions: [Parked: promotions](#parked-promotions-qr-discounts) | Client request, 2026-11-29 |
+
+### Parked: promotions (QR discounts)
+
+Requested by the client on 2026-11-29; the exact meaning is not settled. Parked until the client answers the questions below; then a short design (`docs/phase-4/promotions.md` or similar) is confirmed with them before building.
+
+Possible meanings (they can be combined):
+
+- **A. Promo QR on a poster or flyer:** scanning adds a promo code to the driver's account for their next charge.
+- **B. Discount at the charger:** the connector's existing QR sticker shows an offer while the station runs a promotion (e.g. off-peak hours).
+- **C. Referral:** each driver shares their own code; both get a credit when a friend charges.
+
+Rule whichever is chosen: the QR code only identifies the charger or campaign. The server decides who gets a discount, how often and until when, so a photographed or fake sticker (spec §11.4) cannot be abused. The charger stickers already work this way and need no reprint.
+
+Questions for the client:
+
+1. Which of A, B or C, or a real example they have in mind?
+2. What kind of discount: percentage, fixed amount, free kWh or free minutes?
+3. Who may use it: new users only, everyone, or one network's customers?
+4. Uses per driver, total budget, expiry?
+5. Who creates promotions: Super Admin, Network Admins, or both?
+6. Who pays for the discount on a network's station: PLUG EV or the network?
+7. Can discounts stack?
 
 ## Phase 6 – Hardening and launch
 | Epic | Scope | Spec refs |

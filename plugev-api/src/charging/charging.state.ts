@@ -13,6 +13,8 @@ export interface Charger {
     /** As registered; chargers may send it in another case. */
     protocolIdentity: string;
     status: 'active' | 'disabled';
+    /** false while its network is suspended or archived, or its station is inactive: no new charging (FR NET 005). */
+    inService: boolean;
     /** Registered connectors: number -> status. */
     connectors: Record<number, 'active' | 'disabled'>;
 }
@@ -25,11 +27,13 @@ export class ChargerDirectory {
     async find(identity: string): Promise<Charger | null> {
         const rows: {
             id: string; network_id: string; station_id: string; protocol_identity: string; status: 'active' | 'disabled';
-            connectors: { n: number; s: 'active' | 'disabled' }[] | null;
+            in_service: boolean; connectors: { n: number; s: 'active' | 'disabled' }[] | null;
         }[] = await this.db.query(
             `SELECT e.id, e.network_id, e.station_id, e.protocol_identity, e.status,
+                    (n.status = 'active' AND s.status = 'active') AS in_service,
                     (SELECT json_agg(json_build_object('n', c.connector_number, 's', c.status)) FROM connectors c WHERE c.evse_id = e.id) AS connectors
-             FROM evses e WHERE lower(e.protocol_identity) = lower($1)`,
+             FROM evses e JOIN stations s ON s.id = e.station_id JOIN networks n ON n.id = e.network_id
+             WHERE lower(e.protocol_identity) = lower($1)`,
             [identity],
         );
         const r = rows[0];
@@ -40,6 +44,7 @@ export class ChargerDirectory {
             stationId: r.station_id,
             protocolIdentity: r.protocol_identity,
             status: r.status,
+            inService: r.in_service,
             connectors: Object.fromEntries((r.connectors ?? []).map(c => [c.n, c.s])),
         };
     }

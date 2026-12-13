@@ -24,8 +24,10 @@ const STATUS_ACTIONS: Record<NetworkStatus, { status: NetworkStatus; label: stri
 };
 
 const STATUS_EXPLAIN: Record<NetworkStatus, string> = {
-    suspended: 'Its Network Admins and Station Admins lose access at once, and no stations can be added. You can reactivate it later.',
-    archived: 'The network is closed for good: its admins lose access, and it can no longer be changed or reactivated.',
+    suspended:
+        'Its Network Admins and Station Admins lose access at once, no stations can be added, and its chargers start no new charging sessions (sessions already running finish normally). You can reactivate it later.',
+    archived:
+        'The network is closed for good: its admins lose access, its chargers start no new charging sessions, and it can no longer be changed or reactivated.',
     active: 'Its admins get their access back.',
 };
 
@@ -91,7 +93,10 @@ export function NetworkDetailPage() {
 
                     {notice && <Alert kind="success">{notice}</Alert>}
                     {network.status === 'suspended' && (
-                        <Alert kind="warning">This network is suspended. Its admins cannot use the portal and no stations can be added.</Alert>
+                        <Alert kind="warning">
+                            This network is suspended. Its admins cannot use the portal, no stations can be added, and its chargers
+                            start no new charging sessions.
+                        </Alert>
                     )}
                     {archived && <Alert kind="info">This network is archived and can no longer be changed.</Alert>}
 
