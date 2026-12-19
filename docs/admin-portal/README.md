@@ -110,9 +110,11 @@ The home page keeps the old portal's layout: the map on the left, live status on
 - **Today and this month** follow each station's time zone (or its network's), and count sessions by when they started.
 - **Live:** the page updates when a charger or session changes; meanwhile every minute (every 30 s without live updates).
 - **A station's dot:** a fault on any connector shows red even if others are free, so problems stand out.
-- **Map data:** the district outlines come from the old portal's map (`sriLankaHigh`, amCharts geodata), simplified to
-  about 300 m and stored in `plugev-admin/src/pages/dashboard/sriLankaDistricts.json`. Check its licence before go-live;
-  Natural Earth (public domain) is the fallback.
+- **Map data:** the district outlines are Natural Earth's 1:10m states and provinces, rounded to about 100 m, in
+  `plugev-admin/src/pages/dashboard/sriLankaDistricts.json`. They are in the
+  [public domain](https://www.naturalearthdata.com/about/terms-of-use/): commercial use is allowed, and no permission or
+  credit is needed. They replaced the old portal's amCharts outlines on 2026-12-19, whose free licence requires the
+  amCharts logo on the map and their licence file with the data. Do not copy map data from the old portal again.
 
 ## Step 1 in detail: suspension stops charging
 

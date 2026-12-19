@@ -2,8 +2,9 @@ import type { ConnectorCounts, MapStation } from '../../api/types';
 import districtsData from './sriLankaDistricts.json';
 
 /**
- * Sri Lanka's 25 districts, outer outlines only, as [longitude, latitude] rings. Simplified (about 300 m) from the
- * district outlines the old portal used; enough to place stations and draw the map, not for measuring.
+ * Sri Lanka's 25 districts, outer outlines only, as [longitude, latitude] rings, rounded to about 100 m. Made with
+ * Natural Earth (1:10m states and provinces), which is in the public domain: no permission or credit is needed.
+ * Enough to place stations and draw the map, not for measuring.
  */
 export interface District {
     id: string;
