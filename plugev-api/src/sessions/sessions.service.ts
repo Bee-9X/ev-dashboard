@@ -4,6 +4,7 @@ import type { AccessContext } from '../access/access-context';
 import { P } from '../access/permissions';
 import { Errors } from '../common/errors';
 import { Page, toPage } from '../common/pagination';
+import { costOf, CostView, Price } from '../pricing/pricing.rules';
 import { latestReadings, SessionLiveView } from './session-live';
 import { SessionListQueryDto, SessionStatus } from './sessions.dto';
 
@@ -42,7 +43,19 @@ export interface SessionView {
     createdAt: Date;
     /** Latest readings while charging (null once the session has ended). */
     live: SessionLiveView | null;
+    /** The price it started with and what it costs; null when no price was set then. Nobody is charged yet. */
+    price: SessionPriceView | null;
 }
+
+export type SessionPriceView = Price & {
+    /** The offer it got, if any. */
+    offerName: string | null;
+    discountPercent: number;
+    /** null while unknown: no reading yet, or it ended without a metered energy. */
+    cost: CostView | null;
+    /** Still charging: the cost so far, from the latest reading (FR TAR 004). */
+    estimated: boolean;
+};
 
 export interface MeterReadingView {
     measuredAt: Date;
@@ -71,21 +84,35 @@ interface SessionRow {
     ocpp_transaction_id: number | null; id_tag: string | null; stop_id_tag: string | null; started_at: Date | null;
     stopped_at: Date | null; meter_start_wh: string | null; meter_stop_wh: string | null; energy_wh: string | null;
     status: SessionStatus; stop_reason: string | null; notes: string[]; created_at: Date;
+    currency: string | null; price_per_kwh: string; start_fee: string; offer_name: string | null; discount_percent: number;
+    gross: string | null; discount: string; total: string;
 }
 
 const SELECT = `
     SELECT s.id, s.network_id, n.name AS network_name, s.station_id, st.name AS station_name, s.evse_id,
            e.name AS evse_name, e.protocol_identity, s.connector_number, c.connector_type, s.ocpp_transaction_id,
            s.id_tag, s.stop_id_tag, s.started_at, s.stopped_at, s.meter_start_wh, s.meter_stop_wh, s.energy_wh,
-           s.status, s.stop_reason, s.notes, s.created_at
+           s.status, s.stop_reason, s.notes, s.created_at,
+           sp.currency, sp.price_per_kwh, sp.start_fee, sp.offer_name, sp.discount_percent, sp.gross, sp.discount, sp.total
     FROM charging_sessions s
     JOIN networks n ON n.id = s.network_id
     JOIN stations st ON st.id = s.station_id
     JOIN evses e ON e.id = s.evse_id
-    LEFT JOIN connectors c ON c.evse_id = s.evse_id AND c.connector_number = s.connector_number`;
+    LEFT JOIN connectors c ON c.evse_id = s.evse_id AND c.connector_number = s.connector_number
+    LEFT JOIN session_prices sp ON sp.session_id = s.id`;
 
 /** Newest first; a session without a start (an unmatched stop) sorts by its stop. */
 const SORT_TIME = 'COALESCE(s.started_at, s.stopped_at, s.created_at)';
+
+function priceView(r: SessionRow, liveEnergyWh: number | null): SessionPriceView | null {
+    if (!r.currency) return null;
+    const price: Price = { currency: r.currency, pricePerKwh: Number(r.price_per_kwh), startFee: Number(r.start_fee) };
+    const active = r.status === 'active';
+    const cost = active
+        ? (liveEnergyWh === null ? null : costOf(price, r.discount_percent, liveEnergyWh))
+        : (r.gross === null ? null : { gross: Number(r.gross), discount: Number(r.discount), total: Number(r.total) });
+    return { ...price, offerName: r.offer_name, discountPercent: r.discount_percent, cost, estimated: active };
+}
 
 const num = (v: string | null): number | null => (v === null ? null : Number(v));
 
@@ -179,6 +206,7 @@ export class SessionsService {
                 notes: r.notes ?? [],
                 createdAt: r.created_at,
                 live: live.get(r.id) ?? null,
+                price: priceView(r, live.get(r.id)?.energyWh ?? null),
             };
         });
     }

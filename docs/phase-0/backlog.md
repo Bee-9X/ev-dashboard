@@ -50,14 +50,16 @@ Finishing the admin portal (after Phase 3; the customer app is parked): [../admi
 ## Phase 5 – Payments and reporting
 | Epic | Scope | Spec refs |
 |---|---|---|
-| E5.1 Tariffs | Tariff versions, components, cost estimate vs. final | FR TAR 001–005 |
+| E5.1 Tariffs | Tariff versions, components, cost estimate vs. final. Built in part: per kWh + start fee ([details](../phase-5/README.md)) | FR TAR 001–005 |
 | E5.2 Pricing engine | Final cost from tariff version and validated meter data | §5.2 |
 | E5.3 PSP integration | Payment intents, signed idempotent webhooks, refunds with reason | FR PAY 001–007, AC 08 |
 | E5.4 Reports | Scoped reports, async exports (CSV/XLSX/PDF), financial reconciliation | FR REP 001–005, §13.3, AC 10 |
 | E5.5 Notifications and tickets | Templates, channels, maintenance tickets | FR NOT 001–003, FR SUP 002 |
-| E5.6 Promotions (parked) | Client request, not in the spec: discounts "like Uber" when a driver scans a QR code. Needs driver accounts (E4.1) and tariffs (E5.1) first. Details and open questions: [Parked: promotions](#parked-promotions-qr-discounts) | Client request, 2026-11-29 |
+| E5.6 Promotions | Offers at the charger (B) built ([details](../phase-5/README.md)); poster codes (A) and referrals (C) still need driver accounts. Client request, not in the spec: discounts "like Uber" when a driver scans a QR code. Needs driver accounts (E4.1) and tariffs (E5.1) first. Details and open questions: [Parked: promotions](#parked-promotions-qr-discounts) | Client request, 2026-11-29 |
 
 ### Parked: promotions (QR discounts)
+
+**2026-12-19:** the product owner chose B, and it is built: [../phase-5/README.md](../phase-5/README.md). A and C stay parked.
 
 Requested by the client on 2026-11-29; the exact meaning is not settled. Parked until the client answers the questions below; then a short design (`docs/phase-4/promotions.md` or similar) is confirmed with them before building.
 

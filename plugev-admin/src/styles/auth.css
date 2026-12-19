@@ -105,3 +105,16 @@
 @media (prefers-reduced-motion: reduce) {
     .auth-card { animation: none; }
 }
+
+/* The page behind a charger's QR sticker */
+.scan h1 { margin: 0 0 4px; font-size: 1.5rem; }
+.scan h2 { margin: 22px 0 8px; font-size: 1rem; }
+.scan p { margin: 0 0 12px; }
+.scan-offer { display: flex; gap: 12px; align-items: flex-start; margin: 16px 0; padding: 14px 16px; border-radius: 8px; color: #fff; background: rgba(71, 178, 54, 0.25); border: 1px solid rgba(71, 178, 54, 0.6); }
+.scan-offer .btn { margin-top: 12px; }
+.scan-offer > svg { flex: none; margin-top: 2px; }
+.scan-price { display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; margin: 16px 0; }
+.scan-price dd { margin: 0; text-align: right; }
+.scan-price s { margin-right: 6px; color: var(--text-muted); }
+.scan-price strong { font-size: 1.15rem; color: #fff; }
+.scan-others { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 10px; }

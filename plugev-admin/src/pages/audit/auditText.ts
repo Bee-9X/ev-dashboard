@@ -1,5 +1,6 @@
 import type { AuditRecord } from '../../api/types';
 import { formatDate, roleLabel } from '../format';
+import { datesText, daysText, timesText } from '../pricing/pricingText';
 
 /** What each recorded action means, in plain words. Unknown actions are shown by their code. */
 export const ACTION_LABELS: Record<string, string> = {
@@ -37,6 +38,11 @@ export const ACTION_LABELS: Record<string, string> = {
     'connector.update': 'Edited a connector',
     'connector.status_change': 'Enabled or disabled a connector',
     'report.export': 'Exported a report',
+    'tariff.set': 'Set a price',
+    'tariff.remove': 'Removed a station\'s own price',
+    'offer.create': 'Created an offer',
+    'offer.update': 'Edited an offer',
+    'offer.end': 'Ended an offer',
     'ticket.create': 'Raised a maintenance ticket',
     'ticket.update': 'Edited a maintenance ticket',
     'ticket.assign': 'Assigned a maintenance ticket',
@@ -53,6 +59,8 @@ export const AREAS: { value: string; label: string }[] = [
     { value: 'connector', label: 'Connectors' },
     { value: 'report', label: 'Report exports' },
     { value: 'ticket', label: 'Maintenance tickets' },
+    { value: 'tariff', label: 'Prices' },
+    { value: 'offer', label: 'Offers' },
 ];
 
 export const OUTCOMES: { value: AuditRecord['outcome']; label: string }[] = [
@@ -88,6 +96,8 @@ export function resourceLink(r: Pick<AuditRecord, 'resourceType' | 'resourceId' 
 
 const FIELD_LABELS: Record<string, string> = {
     status: 'status',
+    pricePerKwh: 'price per kWh',
+    startFee: 'start fee',
     name: 'name',
     publicVisible: 'shown in app',
     stationId: 'station',
@@ -121,6 +131,11 @@ export function detailsSummary(r: Pick<AuditRecord, 'action' | 'details'>): stri
         if (typeof d.status === 'string') parts.push(`status ${d.status}`);
         if (typeof d.rows === 'number') parts.push(`${d.rows} rows${d.truncated ? ' (cut short)' : ''}`);
         return parts.join(' · ');
+    }
+    if (r.action === 'offer.create' || r.action === 'offer.update') {
+        const when = { startsOn: String(d.startsOn), endsOn: typeof d.endsOn === 'string' ? d.endsOn : null };
+        const times = { fromTime: typeof d.fromTime === 'string' ? d.fromTime : null, toTime: typeof d.toTime === 'string' ? d.toTime : null };
+        return `${String(d.percentOff)}% off${d.requiresScan === true ? ' for drivers who scan' : ''} · ${daysText(Array.isArray(d.days) ? (d.days as number[]) : [])}, ${timesText(times)} · ${datesText(when)}`;
     }
     if (r.action === 'ticket.create') return [d.category, typeof d.priority === 'string' ? `${d.priority} priority` : null].filter(Boolean).join(' · ');
     if (r.action === 'ticket.assign') return d.to ? (d.from ? 'assigned to someone else' : 'assigned') : 'unassigned';

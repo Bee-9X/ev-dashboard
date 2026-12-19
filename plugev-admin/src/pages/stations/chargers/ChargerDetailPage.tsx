@@ -205,7 +205,10 @@ export function ChargerDetailPage() {
                                         )}
                                         {network?.status !== 'archived' && <ConnectorCommands evse={evse} connector={c} issue={commands.issue} />}
                                         <p className="small">
-                                            QR code <strong className="code-text">{c.qrCode}</strong>
+                                            QR code <strong className="code-text">{c.qrCode}</strong> ·{' '}
+                                            <Link to={`/c/${c.qrCode}`} target="_blank">
+                                                What drivers see
+                                            </Link>
                                         </p>
                                         {canEdit && (
                                             <div className="row">

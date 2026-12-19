@@ -328,6 +328,20 @@ export interface ChargingSession {
     createdAt: string;
     /** Latest readings while charging. */
     live: SessionLive | null;
+    /** The price it started with and its cost; null when no price was set then. */
+    price?: SessionPrice | null;
+}
+
+export interface SessionPrice {
+    currency: string;
+    pricePerKwh: number;
+    startFee: number;
+    offerName: string | null;
+    discountPercent: number;
+    /** Null while unknown (no meter reading). */
+    cost: { gross: number; discount: number; total: number } | null;
+    /** Still charging: the cost so far. */
+    estimated: boolean;
 }
 
 export interface MeterReading {
@@ -616,4 +630,77 @@ export interface TicketUpdate {
     assigneeId?: string | null;
     status?: TicketStatus;
     resolution?: string;
+}
+
+/** A price per kWh and a fee per session (FR TAR 001). */
+export interface PriceInfo {
+    currency: string;
+    pricePerKwh: number;
+    startFee: number;
+}
+export type CurrentPrice = PriceInfo & { since: string; setBy: string | null };
+export interface StationPricing {
+    id: string;
+    name: string;
+    /** Null: the network's price applies. */
+    price: CurrentPrice | null;
+}
+export interface Pricing {
+    networkId: string;
+    currency: string;
+    price: CurrentPrice | null;
+    stations: StationPricing[];
+}
+
+/** When an offer runs, in the station's time. Days: 1 = Monday. No times: all day. */
+export interface OfferSchedule {
+    startsOn: string;
+    endsOn: string | null;
+    days: number[];
+    fromTime: string | null;
+    toTime: string | null;
+}
+export interface Offer extends OfferSchedule {
+    id: string;
+    networkId: string;
+    stationId: string | null;
+    stationName: string | null;
+    name: string;
+    percentOff: number;
+    /** Only for drivers who scan the QR sticker first; false: for everyone. */
+    requiresScan: boolean;
+    state: 'running' | 'waiting' | 'ended';
+    sessions: number;
+    discounts: { currency: string; amount: number }[];
+}
+export interface OfferInput {
+    networkId: string;
+    stationId?: string;
+    name: string;
+    percentOff: number;
+    requiresScan: boolean;
+    startsOn: string;
+    endsOn?: string;
+    days: number[];
+    fromTime?: string;
+    toTime?: string;
+}
+
+/** What a connector's QR sticker opens; no sign-in. */
+export interface PublicConnector {
+    code: string;
+    station: string;
+    address: string | null;
+    charger: string | null;
+    connectorNumber: number;
+    connectorType: ConnectorType;
+    currentType: string;
+    maxPowerKw: number;
+    state: 'available' | 'in_use' | 'unavailable';
+    price: PriceInfo | null;
+    /** With requiresScan the driver must hold it first. */
+    offer: (OfferSchedule & { name: string; percentOff: number; requiresScan: boolean; pricePerKwh: number; startFee: number }) | null;
+    /** Held by a scan for the next session on this connector. */
+    held: { name: string; percentOff: number; pricePerKwh: number; startFee: number; until: string } | null;
+    otherOffers: (OfferSchedule & { name: string; percentOff: number })[];
 }

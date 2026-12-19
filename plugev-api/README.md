@@ -76,6 +76,12 @@ connector and outage), `PATCH /tickets/:id` (details, priority, `assigneeId`, `s
 `POST /tickets/:id/comments` and `GET /tickets/assignees?stationId=`. `ticket.read` to view, `ticket.manage` to change;
 the assignee is emailed. A charger's outages (`GET /evses/:id/outages`) carry the ticket raised for each.
 
+Prices and offers (FR TAR 001, 003, 004; [details](../docs/phase-5/README.md)), all with `tariff.manage`: `GET`/`PUT /pricing`
+(a network's price, or with `stationId` one station's), `DELETE /pricing/stations/:id?networkId=` (back to the network's),
+`GET`/`POST /offers`, `PUT /offers/:id`, `POST /offers/:id/end`. `GET /public/connectors/:code` needs no sign-in: it is what
+a connector's QR sticker opens. `POST /public/connectors/:code/hold` (also without sign-in) holds an offer that needs a scan
+for the next session on that connector, for 15 minutes. Sessions carry `price` with their cost.
+
 Charger security (spec 7.5, 11.4): `GET /evses/:id/security`, `POST`/`DELETE /evses/:id/security/password` and
 `PUT /evses/:id/security/allowed-addresses`. OCPP-J chargers with a password send it with HTTP Basic authentication
 (user name = Charger ID); SOAP chargers are limited to their allowed addresses. Each connection is checked before any

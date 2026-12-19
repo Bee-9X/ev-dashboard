@@ -1,6 +1,6 @@
 import { session } from './session';
 import type {
-    ApiErrorBody, AuditQuery, AuditRecord, Report, ReportKind, ReportQuery, TicketDetail, TicketInput, TicketPage, TicketPerson, TicketQuery, TicketUpdate, ChargerCommand, Dashboard, ChargerConfiguration, ChargerSecurity, ChargingSession, ChargingSessionDetail, ConnectorInput, EnrolledSignIn, EquipmentStatus, Evse, EvseInput, LoginResult, NotificationPage, Outage, Me, MfaSetup, MfaStatus, Network,
+    ApiErrorBody, Offer, OfferInput, Pricing, PublicConnector, AuditQuery, AuditRecord, Report, ReportKind, ReportQuery, TicketDetail, TicketInput, TicketPage, TicketPerson, TicketQuery, TicketUpdate, ChargerCommand, Dashboard, ChargerConfiguration, ChargerSecurity, ChargingSession, ChargingSessionDetail, ConnectorInput, EnrolledSignIn, EquipmentStatus, Evse, EvseInput, LoginResult, NotificationPage, Outage, Me, MfaSetup, MfaStatus, Network,
     NetworkStatus, Page, RoleTarget, SessionQuery, SignedIn, Station, StationDetails, StationStatus, TokenResponse, UserStatus, UserSummary,
 } from './types';
 
@@ -232,6 +232,20 @@ export const api = {
     report: (kind: ReportKind, q: ReportQuery) => request<Report>(`/reports/${kind}${query(q)}`),
     /** The same report as a CSV file (needs report.export); the server records the export. */
     exportReport: (kind: ReportKind, q: ReportQuery) => download(`/reports/${kind}/export${query(q)}`),
+
+    /** A network's price and its stations' own prices; setting one applies to sessions that start from now on. */
+    pricing: (networkId: string) => request<Pricing>(`/pricing${query({ networkId })}`),
+    setPrice: (body: { networkId: string; stationId?: string; pricePerKwh: number; startFee: number }) =>
+        request<Pricing>('/pricing', { method: 'PUT', body }),
+    removeStationPrice: (networkId: string, stationId: string) =>
+        request<Pricing>(`/pricing/stations/${encodeURIComponent(stationId)}${query({ networkId })}`, { method: 'DELETE' }),
+    offers: (networkId: string) => request<Offer[]>(`/offers${query({ networkId })}`),
+    createOffer: (body: OfferInput) => request<Offer>('/offers', { method: 'POST', body }),
+    updateOffer: (id: string, body: OfferInput) => request<Offer>(`/offers/${encodeURIComponent(id)}`, { method: 'PUT', body }),
+    endOffer: (id: string) => request<Offer>(`/offers/${encodeURIComponent(id)}/end`, { method: 'POST' }),
+    /** What a connector's QR sticker opens; no sign-in. */
+    publicConnector: (code: string) => request<PublicConnector>(`/public/connectors/${encodeURIComponent(code)}`, { auth: false }),
+    holdOffer: (code: string) => request<PublicConnector>(`/public/connectors/${encodeURIComponent(code)}/hold`, { method: 'POST', auth: false }),
 
     /** Maintenance tickets in my scope: open and in progress first, most urgent first. */
     tickets: (q: TicketQuery) => request<TicketPage>(`/tickets${query(q)}`),

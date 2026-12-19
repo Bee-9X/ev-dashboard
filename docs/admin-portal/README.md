@@ -15,7 +15,7 @@ stay in Phase 5: they only matter once drivers pay.
 | 2 | **Operations dashboard** (FR MON 001, §13.1): connectors by status, active sessions, energy today and this month, open outages, chargers needing attention, and the **map of Sri Lanka** with the stations, as in the old portal; live, within each role's scope | ✅ (PR #15) |
 | 3 | **Audit log page** (§3.2, §11.3): who did what, when, with what outcome; filters by person, action and date | ✅ (PR #16) |
 | 4 | **Reports with CSV export** (FR REP 001–004, AC 10): sessions, energy per station or charger, uptime and outages (fault frequency, time to repair); each export audited | ✅ (PR #17) |
-| 5 | **Maintenance tickets** (FR SUP 002), optional: raise, assign and close fault and repair records per charger | ✅ (branch `admin-5-maintenance-tickets`) |
+| 5 | **Maintenance tickets** (FR SUP 002), optional: raise, assign and close fault and repair records per charger | ✅ (PR #18) |
 
 Going live on a server (hosting, HTTPS and `wss://`, a real mail provider, backups with a restore test, AC 12) is a
 separate decision.

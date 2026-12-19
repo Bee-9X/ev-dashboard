@@ -329,3 +329,9 @@
 .timeline-form { margin-top: 18px; display: grid; gap: 8px; justify-items: start; }
 .timeline-form .field { width: 100%; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 16px; }
+
+/* Prices and offers */
+.day-picker { border: 0; margin: 0 0 16px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.day-picker legend { margin-bottom: 6px; }
+.day-picker .chip { border: 1px solid rgba(255, 255, 255, 0.18); cursor: pointer; font: inherit; font-size: 0.85rem; padding: 6px 14px; }
+.day-picker .chip[aria-pressed='true'] { background: var(--primary); border-color: var(--primary); color: #fff; }

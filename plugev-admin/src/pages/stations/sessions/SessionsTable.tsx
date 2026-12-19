@@ -6,6 +6,7 @@ import type { ChargingSession, Page, SessionQuery } from '../../../api/types';
 import { Pagination } from '../../../components/dialogs';
 import { Alert, Button } from '../../../components/ui';
 import { formatDateTime } from '../../format';
+import { formatMoney } from '../../pricing/pricingText';
 import {
     formatDuration, formatEnergy, formatPower, SESSION_STATUS_HELP, SESSION_STATUS_LABELS, sessionBadge, sessionCharger,
     sessionConnector, stopReasonLabel,
@@ -34,6 +35,7 @@ export function SessionsTable({ sessions, showCharger = true, showStation = fals
                         {showStation && <th>Station</th>}
                         <th className="num">Duration</th>
                         <th className="num">Energy</th>
+                        <th className="num">Cost</th>
                         <th>Status</th>
                         <th>Ended</th>
                         <th className="num">Action</th>
@@ -68,6 +70,11 @@ export function SessionsTable({ sessions, showCharger = true, showStation = fals
                                 ) : (
                                     formatEnergy(s.energyWh)
                                 )}
+                            </td>
+                            <td className="num nowrap">
+                                {s.price?.cost ? formatMoney(s.price.cost.total, s.price.currency) : <span className="muted">—</span>}
+                                {s.price?.estimated && s.price.cost && <div className="muted small">so far</div>}
+                                {s.price && s.price.discountPercent > 0 && <div className="muted small">{s.price.discountPercent}% off</div>}
                             </td>
                             <td className="nowrap">
                                 <span className={sessionBadge(s.status)} title={SESSION_STATUS_HELP[s.status]}>
