@@ -1,6 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 import { APP_CONFIG, AppConfig } from '../config/config';
+import { priceSession, settleSession } from '../pricing/pricing.rules';
 import { CommandConfirmations } from './charging.confirmations';
 import { Charger, ChargerDirectory, LiveState } from './charging.state';
 import { date, extractSamples, MeterSample, meterKey, num, OcppError, Protocol, str } from './ocpp/common';
@@ -177,6 +178,7 @@ export class ChargingHandlers {
                 [c.networkId, c.stationId, c.id, connectorNumber, idTag ?? null, num(p.reservationId) ?? null, startedAt, meterStart,
                     status === 'Accepted' ? [] : [`idTag ${idTag ?? '(none)'} not accepted (${status})`]],
             );
+            await priceSession(m, row.id, c.stationId, startedAt);
             return { transactionId: row.ocpp_transaction_id as number, sessionId: row.id as string };
         });
         if (sessionId) await this.confirmations.sessionStarted(c.id, connectorNumber, idTag ?? null, sessionId);
@@ -226,6 +228,7 @@ export class ChargingHandlers {
                          WHERE id = $1`,
                         [sessionId, stoppedAt, meterStop, stopIdTag ?? null, reason],
                     );
+                    await settleSession(m, sessionId);
                 }
             }
             const samples = extractSamples(p);

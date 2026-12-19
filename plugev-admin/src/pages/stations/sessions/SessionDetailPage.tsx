@@ -6,6 +6,7 @@ import type { ChargingSessionDetail, MeterReading } from '../../../api/types';
 import { useAuth } from '../../../auth/AuthProvider';
 import { Alert } from '../../../components/ui';
 import { formatDateTime } from '../../format';
+import { formatMoney } from '../../pricing/pricingText';
 import { timeAgo } from '../equipment';
 import {
     formatDuration, formatEnergy, formatPower, measurandLabel, SESSION_STATUS_HELP, SESSION_STATUS_LABELS, sessionBadge,
@@ -117,6 +118,10 @@ export function SessionDetailPage() {
                                 <dd>
                                     {formatDuration(session.durationSec)}
                                     {charging && <span className="muted small"> so far</span>}
+                                </dd>
+                                <dt>Cost</dt>
+                                <dd>
+                                    <SessionCost session={session} />
                                 </dd>
                                 <dt>How it ended</dt>
                                 <dd>
@@ -279,4 +284,26 @@ function pivot(readings: MeterReading[]) {
         row.values[key] = r;
     }
     return { columns: [...columns.values()], rows: [...rows.values()] };
+}
+
+/** What the session costs, with the price and offer it started with. Shown for information: nobody is charged yet. */
+function SessionCost({ session }: { session: ChargingSessionDetail }) {
+    const p = session.price;
+    if (!p) return <span className="muted">No price was set when it started</span>;
+    return (
+        <>
+            {p.cost ? <strong>{formatMoney(p.cost.total, p.currency)}</strong> : <span className="muted">Unknown: no meter reading</span>}
+            {p.cost && p.estimated && <span className="muted small"> so far (estimate)</span>}
+            <div className="muted small">
+                {formatMoney(p.pricePerKwh, p.currency)} per kWh
+                {p.startFee > 0 && ` + ${formatMoney(p.startFee, p.currency)} start fee`}
+            </div>
+            {p.offerName && (
+                <div className="muted small">
+                    Offer: {p.offerName}, {p.discountPercent}% off
+                    {p.cost && ` (${formatMoney(p.cost.gross, p.currency)} − ${formatMoney(p.cost.discount, p.currency)})`}
+                </div>
+            )}
+        </>
+    );
 }

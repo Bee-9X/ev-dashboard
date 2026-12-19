@@ -27,6 +27,7 @@ import { OutagesModule } from './outages/outages.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { ReportsModule } from './reports/reports.module';
 import { TicketsModule } from './tickets/tickets.module';
+import { PricingModule } from './pricing/pricing.module';
 import { UsersModule } from './users/users.module';
 
 export const JWT_ISSUER = 'plugev-api';
@@ -93,6 +94,7 @@ export const JWT_AUDIENCE = 'plugev';
         DashboardModule,
         ReportsModule,
         TicketsModule,
+        PricingModule,
     ],
     controllers: [HealthController],
     providers: [

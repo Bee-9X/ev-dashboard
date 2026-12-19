@@ -18,6 +18,8 @@ import { UserDetailPage } from './pages/users/UserDetailPage';
 import { UsersPage } from './pages/users/UsersPage';
 import { AuditPage } from './pages/audit/AuditPage';
 import { ReportsPage } from './pages/reports/ReportsPage';
+import { PricingPage } from './pages/pricing/PricingPage';
+import { ScanPage } from './pages/pricing/ScanPage';
 import { TicketDetailPage } from './pages/tickets/TicketDetailPage';
 import { TicketsPage } from './pages/tickets/TicketsPage';
 
@@ -78,6 +80,8 @@ export function App() {
             {/* Links in the emails sent by plugev-api */}
             <Route path="/reset-password" element={<SetPasswordPage mode="reset" />} />
             <Route path="/accept-invite" element={<SetPasswordPage mode="invite" />} />
+            {/* What a driver's phone opens from a QR sticker: no sign-in */}
+            <Route path="/c/:code" element={<ScanPage />} />
             {/* QR stickers: a printable sheet without the portal layout */}
             <Route
                 path="/print/chargers/:evseId"
@@ -100,6 +104,7 @@ export function App() {
                 <Route path="profile" element={<ProfilePage />} />
                 <Route path="users" element={<RequirePermission permission="user.read"><UsersPage /></RequirePermission>} />
                 <Route path="reports" element={<ReportsPage />} />
+                <Route path="pricing" element={<RequirePermission permission="tariff.manage"><PricingPage /></RequirePermission>} />
                 <Route path="tickets" element={<RequirePermission permission="ticket.read"><TicketsPage /></RequirePermission>} />
                 <Route path="tickets/:ticketId" element={<RequirePermission permission="ticket.read"><TicketDetailPage /></RequirePermission>} />
                 <Route path="audit" element={<RequirePermission permission="audit.read"><AuditPage /></RequirePermission>} />
