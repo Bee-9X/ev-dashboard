@@ -50,6 +50,7 @@ describe('the map helpers', () => {
         expect(districtOf(80.6337, 7.2906)?.name).toBe('Kandy');
         expect(districtOf(80.2170, 6.0535)?.name).toBe('Galle');
         expect(districtOf(80.0255, 9.6615)?.name).toBe('Jaffna');
+        expect(districtOf(80.4550, 5.9480)?.name).toBe('Matara'); // on the coast, just outside the drawn outline
         expect(districtOf(78.5, 7.5)).toBeNull();
     });
 
